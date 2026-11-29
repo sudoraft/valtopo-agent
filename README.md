@@ -1,5 +1,7 @@
 # Valtopo Agent
 
+**English** · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
+
 The **open-source** monitoring agent of [Valtopo](https://valtopo.com), a [Sudoraft](https://sudoraft.com) product. It collects resource usage (CPU, memory,
 disk, network), system information, services, containers and installed packages, and sends them to Valtopo over
 **outbound HTTPS only**. A single static Go binary for Linux, Windows and macOS. MIT licensed.
@@ -12,6 +14,8 @@ command line and the install scripts speak five languages: English, Türkçe, De
 
 **The connection to Valtopo is optional.** Installed without a token, the agent runs standalone: it collects, shows
 everything locally and sends nothing. Connect, pause or disconnect at any time from the UI or the command line.
+
+<p align="center"><img src="docs/screenshots/overview-en.jpg" alt="The agent's local web UI: overview" width="900"></p>
 
 ## Principles
 
@@ -96,6 +100,21 @@ Pages refresh themselves; the interval (off, 5 s, 15 s, 30 s, 1 min) is chosen p
 | Preview | The JSON of the next report and inventory |
 | Logs | Agent log (last 1000 lines) and every settings change |
 | Maintenance | Change the administrator password, check for releases, see the network access in effect (read-only) |
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/connection-map-en.jpg" alt="Topology — connection map"><br><sub>Topology — connection map</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/containers-en.jpg" alt="Containers"><br><sub>Containers</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/events-en.jpg" alt="Events"><br><sub>Events</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/connection-en.jpg" alt="Connection"><br><sub>Connection</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/collectors-en.jpg" alt="Collectors"><br><sub>Collectors</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/preview-en.jpg" alt="Preview"><br><sub>Preview</sub></td>
+  </tr>
+</table>
 
 For remote access, either use an SSH tunnel (`ssh -L 7878:127.0.0.1:7878 server`) or open the UI to chosen
 addresses in the configuration file (below).
