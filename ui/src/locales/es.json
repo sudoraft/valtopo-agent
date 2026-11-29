@@ -1,0 +1,707 @@
+{
+  "audit": {
+    "collectorsChanged": "Recolectores modificados",
+    "connected": "Conectado a Valtopo",
+    "disconnected": "Desconectado de Valtopo",
+    "displayNameChanged": "Nombre visible cambiado",
+    "installed": "Instalado",
+    "login": "Inicio de sesión",
+    "passwordChanged": "Contraseña cambiada",
+    "passwordReset": "Contraseña restablecida (CLI)",
+    "paused": "Envío en pausa",
+    "privacyChanged": "Privacidad modificada",
+    "resumed": "Envío reanudado"
+  },
+  "banner": {
+    "revoked": "Este agente fue revocado en el panel de Valtopo y dejó de enviar. Sigue funcionando en local; vuelva a conectarlo con un token nuevo si lo desea.",
+    "unreachable": "El agente no responde; se muestran los últimos datos."
+  },
+  "collector": {
+    "connections": {
+      "description": "Puertos en escucha y quién habla con quién, para el mapa de conexiones",
+      "name": "Conexiones"
+    },
+    "containers": {
+      "description": "Contenedores Docker y Podman",
+      "name": "Contenedores"
+    },
+    "cpu": {
+      "description": "Uso, núcleos y carga media",
+      "name": "CPU"
+    },
+    "disk": {
+      "description": "Uso, inodos y E/S por punto de montaje",
+      "name": "Disco"
+    },
+    "diskHealth": {
+      "description": "Estado SMART y temperatura (smartctl)",
+      "name": "Salud de discos"
+    },
+    "host": {
+      "description": "Sistema operativo, kernel, hardware y direcciones IP",
+      "name": "Información del sistema"
+    },
+    "memory": {
+      "description": "Uso de RAM y swap",
+      "name": "Memoria"
+    },
+    "network": {
+      "description": "Tráfico y errores por interfaz",
+      "name": "Red"
+    },
+    "packages": {
+      "description": "Paquetes instalados y versiones; solo se envían los cambios",
+      "name": "Paquetes"
+    },
+    "processes": {
+      "description": "Los 10 procesos con más uso (solo nombres)",
+      "name": "Procesos"
+    },
+    "services": {
+      "description": "Servicios en ejecución y con error",
+      "name": "Servicios"
+    }
+  },
+  "collectors": {
+    "description": "Solo el administrador de esta máquina decide qué recoge el agente. El servidor de Valtopo no puede activar ni desactivar recolectores.",
+    "howTo": "Para conceder acceso, ejecute:",
+    "interval": "Cada",
+    "lastRun": "Última ejecución {time}",
+    "localOnly": "Se queda en esta máquina",
+    "title": "Recolectores"
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "copy": "Copiar",
+    "loading": "Cargando…",
+    "refresh": "Actualizar",
+    "save": "Guardar",
+    "saved": "Guardado"
+  },
+  "connection": {
+    "badge": {
+      "connected": "Envía cada 30 s",
+      "disconnecting": "Avisando al servidor",
+      "paused": "No se encola ni se envía nada",
+      "problem": "Reintentando",
+      "revoked": "Envío detenido",
+      "standalone": "No se envía nada",
+      "waiting": "Aún sin envíos"
+    },
+    "cardTitle": "Conexión con Valtopo",
+    "connect": "Conectar con Valtopo",
+    "connectAgain": "Volver a conectar",
+    "connectHelp": "Introduzca el Token ID y el Token Secret del panel de Valtopo. El agente crea su propia clave; el token se usa una vez y no se guarda ninguna de sus dos partes.",
+    "connectTitle": "Conectar con Valtopo",
+    "connected": "Conectado a {environment}.",
+    "controlText": "La conexión es solo saliente. El servidor no puede abrir una conexión a esta máquina, ejecutar comandos, cambiar recolectores ni impedir que se desconecte.",
+    "controlTitle": "El control es suyo",
+    "description": "La conexión con Valtopo es opcional. Conecte, pause o desconecte cuando quiera.",
+    "disconnect": "Desconectar",
+    "disconnectConfirm": "Se avisa al servidor y el panel muestra el agente como desconectado; su historial se conserva. La clave del agente y las muestras en cola se borran de esta máquina, y el agente sigue funcionando por su cuenta. Para volver a conectar necesitará un token de registro nuevo.",
+    "disconnectTitle": "¿Desconectar de Valtopo?",
+    "disconnected": "Desconectado. El agente sigue funcionando por su cuenta.",
+    "disconnectingText": "Desconectando de Valtopo…",
+    "enrolledAt": "Conectado desde",
+    "explain": {
+      "connected": "El agente envía como máximo una solicitud firmada cada 30 segundos. Puede pausar el envío o desconectarse cuando quiera; el servidor no puede cambiar estos ajustes.",
+      "disconnecting": "Se está avisando al servidor de que esta máquina deja Valtopo (por la regla de 30 segundos puede tardar hasta un minuto). Después se borra la identidad del agente de esta máquina.",
+      "paused": "El envío está en pausa: no se encola ni se envía nada y el panel muestra la máquina sin conexión. La interfaz local sigue funcionando.",
+      "problem": "El último envío falló; el agente guarda los datos en la cola y reintenta automáticamente.",
+      "revoked": "Este agente fue revocado en el panel de Valtopo. Sigue funcionando en local; vuelva a conectarlo con un token creado después de la revocación.",
+      "standalone": "El agente recoge datos, los guarda en esta máquina y los muestra aquí: resumen, topología, inventario. Nada sale de la máquina. Conéctelo a Valtopo solo si quiere ver esta máquina en su panel de Valtopo.",
+      "waiting": "Registrado; el primer envío sale en menos de un minuto."
+    },
+    "hideSecret": "Ocultar el Token Secret",
+    "ipDenied": {
+      "text": "Valtopo ve esta máquina con la dirección {ip}. Añada esta dirección a la lista de IP permitidas del token en el panel (Monitorización → Agentes). Los datos en cola se conservan; el agente lo reintenta cada 5 minutos y continúa por sí solo.",
+      "textUnknown": "Añada la dirección IP pública de esta máquina a la lista de IP permitidas del token en el panel (Monitorización → Agentes). Los datos en cola se conservan; el agente lo reintenta cada 5 minutos y continúa por sí solo.",
+      "title": "Valtopo no acepta la dirección IP de esta máquina"
+    },
+    "manage": "Gestionar",
+    "mode": {
+      "connected": "Conectado",
+      "disconnecting": "Desconectando…",
+      "paused": "En pausa",
+      "problem": "Problema de conexión",
+      "revoked": "Revocado",
+      "standalone": "Independiente",
+      "waiting": "Esperando envío"
+    },
+    "never": {
+      "arguments": "Líneas de comando y argumentos de procesos",
+      "commands": "Desde el servidor no se puede ejecutar nada aquí",
+      "environment": "Variables de entorno, contraseñas, tokens",
+      "files": "Contenido de archivos y registros de sus aplicaciones"
+    },
+    "neverTitle": "Qué nunca se envía",
+    "optional": "Opcional: el agente funciona completamente por su cuenta.",
+    "pause": "Pausar envío",
+    "pausedText": "Envío en pausa; no se encola nada.",
+    "resume": "Reanudar envío",
+    "revokedText": "Revocado en el panel; envío detenido.",
+    "seePreview": "Ver el JSON exacto →",
+    "sent": {
+      "host": "Información del sistema y direcciones IP",
+      "metrics": "Uso de CPU, memoria, disco y red",
+      "packages": "Paquetes instalados (tras la primera lista, solo cambios)",
+      "states": "Servicios, contenedores y estados de los recolectores"
+    },
+    "sentTitle": "Qué se envía al estar conectado",
+    "showSecret": "Mostrar el Token Secret",
+    "standaloneText": "Nada sale de esta máquina. Conéctela a Valtopo cuando quiera verla en su panel.",
+    "steps": {
+      "1": "En el panel de Valtopo abra Monitorización → Agentes → Instalar agente.",
+      "2": "Elija el entorno, indique las direcciones IP que pueden usar el token y créelo. Copie el Token ID (vt_id_…) y el Token Secret (vt_sec_…); el secreto solo se muestra una vez.",
+      "3": "Pegue ambos aquí; la máquina aparece en el panel en menos de un minuto."
+    },
+    "title": "Conexión",
+    "tokenId": "Token ID",
+    "tokenSecret": "Token Secret"
+  },
+  "containers": {
+    "allHealthy": "Ninguna comprobación falla",
+    "columns": {
+      "cpu": "CPU · 1 h",
+      "disk": "E/S de disco",
+      "memory": "Memoria",
+      "name": "Contenedor",
+      "network": "Red",
+      "ports": "Puertos",
+      "state": "Estado"
+    },
+    "cpuTotal": "CPU (todos los contenedores)",
+    "cpuTrend": "CPU de {name}, última hora",
+    "description": "Docker y Podman en esta máquina",
+    "filter": {
+      "all": "Todos",
+      "problems": "Problemas",
+      "running": "En ejecución"
+    },
+    "health": "Comprobaciones de salud",
+    "members": "{count} contenedores",
+    "memoryTotal": "Memoria (todos los contenedores)",
+    "networks": "Redes y flujos",
+    "networksHint": "Los contenedores de la misma red Docker pueden comunicarse; las cifras son el tráfico conjunto de sus miembros.",
+    "noMatch": "Ningún contenedor coincide con este filtro.",
+    "none": "No hay contenedores en esta máquina.",
+    "onMap": "En el mapa",
+    "openCollectors": "Abrir Recolectores →",
+    "running": "En ejecución",
+    "stopped": "{count} detenidos",
+    "title": "Contenedores",
+    "traffic": "Tráfico de red",
+    "unhealthy": "{count} no saludables",
+    "updated": "actualizado {time}"
+  },
+  "delivery": {
+    "bytes": "Datos enviados (comprimidos)",
+    "deferred": "Aplazadas (regla de 30 s)",
+    "deferredHint": "El servidor pidió esperar su intervalo de 30 segundos; la solicitud se reenvió después.",
+    "failed": "Fallidas",
+    "inventories": "Inventarios",
+    "kind": {
+      "inventory": "inventario",
+      "report": "informe"
+    },
+    "last": "Última solicitud",
+    "none": "Aún no se ha enviado ninguna solicitud.",
+    "outcome": {
+      "deferred": "aplazada",
+      "failed": "fallida",
+      "ok": "aceptada"
+    },
+    "reports": "Informes",
+    "requests": "Solicitudes",
+    "samples": "Muestras enviadas",
+    "since": "Totales desde {time}",
+    "succeeded": "Aceptadas",
+    "title": "Estadísticas de envío"
+  },
+  "describe": {
+    "containerState": {
+      "created": "Creado",
+      "dead": "Muerto",
+      "exited": "Finalizado",
+      "paused": "En pausa",
+      "restarting": "Reiniciando",
+      "running": "En ejecución"
+    },
+    "device": "Dispositivo",
+    "diskIo": "E/S de disco",
+    "diskUsage": "{used} de {total}",
+    "errorsIn": "Errores de entrada",
+    "errorsOut": "Errores de salida",
+    "healthCheck": "Comprobación de salud",
+    "healthState": {
+      "healthy": "Saludable",
+      "starting": "Iniciando",
+      "unhealthy": "No saludable"
+    },
+    "image": "Imagen",
+    "inodes": "Inodos",
+    "installed": "Instalados",
+    "manager": "Gestor de paquetes",
+    "memory": "Memoria",
+    "mount": "Punto de montaje",
+    "network": "Red",
+    "networks": "Redes",
+    "packageCount": "{count} instalados",
+    "pids": "Procesos",
+    "ports": "Puertos",
+    "project": "Proyecto Compose",
+    "read": "Lectura",
+    "received": "Recibido",
+    "sent": "Enviado",
+    "serviceState": {
+      "dead": "Inactivo",
+      "exited": "Completado",
+      "failed": "Con error",
+      "listening": "Escuchando",
+      "running": "En ejecución",
+      "stopped": "Detenido"
+    },
+    "size": "Tamaño",
+    "smart": "SMART",
+    "smartFailed": "SMART con fallos",
+    "smartPassed": "SMART correcto",
+    "state": "Estado",
+    "status": "Detalle",
+    "temperature": "Temperatura",
+    "used": "Usado",
+    "write": "Escritura"
+  },
+  "displayName": {
+    "description": "Cómo debe aparecer esta máquina en Valtopo.",
+    "hint": "Déjelo vacío para usar el nombre de host ({hostname}). Un nombre puesto en el panel tiene prioridad; el nombre de host siempre se conserva.",
+    "label": "Nombre visible",
+    "saved": "Guardado; llega a Valtopo con el próximo inventario.",
+    "title": "Nombre en el panel"
+  },
+  "errors": {
+    "badRequest": "La solicitud no es válida.",
+    "connection": {
+      "alreadyConnected": "Este agente ya está conectado. Desconéctelo primero.",
+      "connectFailed": "No se pudo conectar",
+      "ipDenied": "Valtopo no acepta la dirección IP de esta máquina ({ip}). Añádala a la lista de IP permitidas del token en el panel y vuelva a conectar.",
+      "ipDeniedUnknown": "Valtopo no acepta la dirección IP de esta máquina. Añádala a la lista de IP permitidas del token en el panel y vuelva a conectar.",
+      "notConnected": "Este agente no está conectado a Valtopo."
+    },
+    "csrf": "La página está desactualizada; recárguela.",
+    "internal": "Algo falló en el agente; consulte Registros.",
+    "login": {
+      "failed": "Usuario o contraseña incorrectos.",
+      "locked": "Demasiados intentos fallidos."
+    },
+    "maintenance": {
+      "passwordMismatch": "Las contraseñas nuevas no coinciden.",
+      "passwordShort": "La nueva contraseña debe tener al menos 12 caracteres.",
+      "updateFailed": "No se pudo obtener la última versión.",
+      "wrongPassword": "La contraseña actual es incorrecta."
+    },
+    "network": "No se pudo contactar con el agente.",
+    "notFound": "No encontrado.",
+    "session": "Su sesión terminó; inicie sesión de nuevo."
+  },
+  "events": {
+    "description": "Lo que cambió en esta máquina: contenedores, servicios, nuevos puertos a la escucha, uso por encima de los umbrales de config.yaml y discos con fallos. Se guarda 30 días aquí; nunca se envía.",
+    "emptyText": "Cuando un contenedor se detiene, un servicio falla, se abre un puerto o se llena un disco, queda registrado aquí.",
+    "emptyTitle": "No hay eventos",
+    "filter": {
+      "all": "Todos",
+      "critical": "Críticos",
+      "label": "Gravedad",
+      "problems": "Problemas"
+    },
+    "loadMore": "Cargar eventos anteriores",
+    "search": "Buscar eventos",
+    "title": "Eventos"
+  },
+  "header": {
+    "language": "Idioma",
+    "navigation": "Páginas",
+    "signOut": "Cerrar sesión",
+    "themeDark": "Cambiar al tema oscuro",
+    "themeLight": "Cambiar al tema claro"
+  },
+  "health": {
+    "critical": "Crítico",
+    "healthy": "Correcto",
+    "offline": "Detenido",
+    "unknown": "Desconocido",
+    "warning": "Advertencia"
+  },
+  "inventory": {
+    "allHealth": "Todos los estados",
+    "allKinds": "Todos los tipos",
+    "columns": {
+      "detail": "Detalle",
+      "name": "Nombre",
+      "status": "Estado",
+      "value": "Valor"
+    },
+    "count": "{count} elementos",
+    "description": "Todo lo que hay en esta máquina: interfaces, contenedores, servicios, procesos, discos y paquetes instalados.",
+    "emptyDescription": "Cambie la búsqueda o los filtros.",
+    "emptyTitle": "Sin coincidencias",
+    "health": "Estado",
+    "installed": "Instalado",
+    "kind": "Tipo",
+    "search": "Nombre, imagen, estado, versión…",
+    "showMore": "Mostrar más (quedan {count})",
+    "showOnMap": "Ver en el mapa",
+    "title": "Inventario",
+    "view": {
+      "list": "Lista",
+      "tree": "Jerarquía"
+    }
+  },
+  "kind": {
+    "container": "Contenedores",
+    "disk": "Discos",
+    "host": "Máquina",
+    "interface": "Interfaces de red",
+    "package": "Paquetes",
+    "packages": "Paquetes",
+    "process": "Procesos",
+    "service": "Servicios",
+    "smart": "Salud de discos (SMART)"
+  },
+  "layer": {
+    "network": "Capa de red",
+    "software": "Capa de software",
+    "storage": "Capa de almacenamiento",
+    "workloads": "Capa de cargas de trabajo"
+  },
+  "login": {
+    "features": {
+      "containers": {
+        "text": "Estado, comprobaciones de salud, CPU, memoria, tráfico, puertos y las redes que los conectan.",
+        "title": "Contenedores en detalle"
+      },
+      "control": {
+        "text": "Recolectores, filtros de privacidad, pausa y desconexión se ajustan aquí, nunca desde el servidor.",
+        "title": "Usted decide"
+      },
+      "outbound": {
+        "text": "Sin puertos abiertos; el servidor no puede conectarse ni ejecutar comandos.",
+        "title": "Solo saliente"
+      },
+      "privacy": {
+        "text": "Nunca se leen líneas de comando, variables de entorno ni contenidos de archivos.",
+        "title": "Privado por defecto"
+      },
+      "signed": {
+        "text": "Código abierto con licencia MIT; cada versión está firmada e incluye un SBOM.",
+        "title": "Firmado y auditable"
+      },
+      "standalone": {
+        "text": "Instálelo de forma independiente; nada sale de la máquina hasta que lo conecte.",
+        "title": "Funciona sin servidor"
+      },
+      "topology": {
+        "text": "Capas de red, cargas de trabajo, almacenamiento y software, y una lista consultable de todo lo instalado.",
+        "title": "Topología e inventario"
+      },
+      "transparent": {
+        "text": "La vista previa muestra el JSON exacto del próximo envío.",
+        "title": "Nada oculto"
+      }
+    },
+    "headline": "Su máquina, en el mapa, con sus reglas.",
+    "help": {
+      "forgotText": "Genere una nueva en esta máquina con permisos de administrador:",
+      "forgotTitle": "¿La olvidó?",
+      "passwordText": "Se mostró una vez al instalar el agente (en Docker, en las primeras líneas del registro del contenedor). Solo se guarda su hash.",
+      "passwordTitle": "¿Dónde está la contraseña?",
+      "remoteText": "La interfaz solo escucha en esta máquina, salvo que un administrador la abra a otras direcciones en config.yaml (ui.host, ui.allowed_ips). Si no, abra un túnel SSH y vaya a 127.0.0.1:{port} en su propio equipo:",
+      "remoteTitle": "¿Desde otro ordenador?",
+      "security": "Tras cinco contraseñas incorrectas, la espera se duplica en cada intento. Las sesiones terminan tras 30 minutos de inactividad."
+    },
+    "intro": "El agente de Valtopo descubre lo que se ejecuta en esta máquina (servicios, contenedores, discos, redes, paquetes) y lo dibuja como una topología que puede explorar. Funciona por su cuenta; conectarlo a Valtopo es decisión suya.",
+    "openSource": "Código abierto",
+    "password": "Contraseña",
+    "submit": "Entrar",
+    "subtitle": "Administre el agente de Valtopo en {host}.",
+    "title": "Iniciar sesión",
+    "username": "Usuario",
+    "wait": "Inténtelo de nuevo en {seconds} s."
+  },
+  "logs": {
+    "action": "Acción",
+    "actor": "Quién",
+    "agent": "Registro del agente (últimas 1000 líneas)",
+    "at": "Hora",
+    "audit": "Cambios de configuración",
+    "description": "El registro del agente y cada cambio hecho aquí o desde la línea de comandos.",
+    "detail": "Detalle",
+    "title": "Registros"
+  },
+  "maintenance": {
+    "access": {
+      "address": "Dirección",
+      "allowed": "IP permitidas",
+      "allowedNone": "Ninguna — solo esta máquina",
+      "allowedUnused": "No se usan mientras la interfaz escuche en 127.0.0.1; ponga ui.host en 0.0.0.0 para aplicarlas.",
+      "certificate": "Certificado",
+      "closed": "Solo esta máquina (aún no hay IP permitidas)",
+      "example": "Ejemplo: abrir la interfaz a una dirección y a una red",
+      "file": "Archivo de configuración",
+      "help": "Quién puede abrir esta interfaz. Los valores vienen del archivo de configuración, que solo pueden editar los administradores de esta máquina.",
+      "hours": "{count} h",
+      "local": "Solo esta máquina",
+      "minutes": "{count} min",
+      "mode": "Accesible desde",
+      "open": "Esta máquina y las IP permitidas",
+      "ownCertificate": "Su propio certificado",
+      "restart": "Edite el archivo como administrador, compruébelo con \"valtopo-agent config\" y reinicie el servicio. Las demás direcciones se rechazan antes de la página de inicio de sesión; cualquier dirección distinta de 127.0.0.1 se sirve por HTTPS.",
+      "selfSigned": "Autofirmado (generado una vez)",
+      "session": "Sesión",
+      "sessionValue": "Termina tras {idle} de inactividad, {lifetime} como máximo",
+      "title": "Acceso de red"
+    },
+    "changePassword": "Cambiar contraseña",
+    "checkUpdate": "Comprobar la última versión",
+    "confirm": "Confirmar contraseña",
+    "current": "Contraseña actual",
+    "currentVersion": "Versión actual",
+    "description": "Contraseña de administrador, actualizaciones y acceso de red de este agente.",
+    "latest": "Última versión",
+    "new": "Nueva contraseña (mín. 12 caracteres)",
+    "password": "Contraseña de administrador",
+    "passwordChanged": "Contraseña cambiada; se cerraron las demás sesiones.",
+    "passwordHelp": "Al cambiarla se cierran las demás sesiones.",
+    "title": "Mantenimiento",
+    "updates": "Actualizaciones",
+    "updatesHelp": "El agente nunca se actualiza solo. Instale las versiones nuevas ejecutando de nuevo el script de instalación; primero verifica la firma."
+  },
+  "nav": {
+    "collectors": "Recolectores",
+    "connection": "Conexión",
+    "events": "Eventos",
+    "inventory": "Inventario",
+    "logs": "Registros",
+    "maintenance": "Mantenimiento",
+    "overview": "Resumen",
+    "preview": "Vista previa",
+    "privacy": "Privacidad",
+    "topology": "Topología"
+  },
+  "netmap": {
+    "columns": {
+      "clients": "Clientes entrantes",
+      "dests": "Destinos salientes"
+    },
+    "emptyTitle": "Aún no hay datos de conexiones",
+    "exposedNote": "Este puerto escucha en todas las interfaces. Asegúrese de que un firewall solo deje pasar a quien corresponda.",
+    "exposedOnly": "Solo lo accesible desde la red",
+    "exposure": {
+      "address": "Una sola interfaz",
+      "all": "Todas las interfaces",
+      "loopback": "Solo esta máquina"
+    },
+    "facts": {
+      "addresses": "Enlazado a",
+      "connections": "Conexiones",
+      "containerPort": "Puerto del contenedor",
+      "image": "Imagen",
+      "inbound": "Conexiones entrantes",
+      "internal": "Llamadas desde esta máquina",
+      "networks": "Redes",
+      "outbound": "Conexiones salientes",
+      "ports": "Puertos"
+    },
+    "from": "Desde",
+    "hiddenNote": "{count} sockets pertenecen a procesos que el agente no puede leer. Concédale los permisos de procesos en Recolectores para ver sus nombres.",
+    "howTo": "Pase el ratón o seleccione un elemento para resaltar sus conexiones.",
+    "kind": {
+      "client": "Cliente entrante",
+      "container": "Contenedor",
+      "dest": "Destino saliente",
+      "port": "Puerto en escucha",
+      "process": "Programa",
+      "unknown": "Programa"
+    },
+    "legend": {
+      "exposed": "Accesible desde la red",
+      "internal": "Llamada en esta máquina",
+      "localOnly": "Solo esta máquina",
+      "private": "Red privada",
+      "public": "Internet"
+    },
+    "noClients": "Ninguno desde otras máquinas",
+    "noDests": "Ninguno",
+    "noServices": "Ningún programa escucha en un puerto aquí.",
+    "others": "Programas que solo se conectan hacia fuera",
+    "outboundCount": "{count} conexiones salientes",
+    "processHidden": "proceso no legible",
+    "scope": {
+      "loopback": "Loopback",
+      "private": "Red privada",
+      "public": "Internet"
+    },
+    "search": "Buscar un puerto, programa o IP",
+    "showLoopback": "Tráfico loopback",
+    "showUdp": "Puertos UDP",
+    "stats": {
+      "clients": "Clientes entrantes",
+      "dests": "Destinos salientes",
+      "exposed": "Accesibles desde la red",
+      "ports": "Puertos en escucha",
+      "programs": "Programas y contenedores"
+    },
+    "to": "Hacia",
+    "unknownNote": "El sistema operativo no indicó al agente qué programa es dueño de estos sockets.",
+    "unknownProcess": "Proceso desconocido"
+  },
+  "outgoing": {
+    "anyMoment": "en cualquier momento",
+    "collecting": "recogiendo…",
+    "containers": "{count} contenedores, {running} en ejecución",
+    "cores": "{count} núcleos",
+    "inSeconds": "en {seconds} s",
+    "included": "{count} de {total} recolectores incluidos",
+    "interfaces": "{count} interfaces",
+    "ips": "{count} direcciones IP",
+    "mounts": "{count} puntos de montaje",
+    "nextInventory": "Siguiente: inventario",
+    "nextReport": "Siguiente: informe ({count} muestras en cola)",
+    "note": "Los valores se actualizan con la página; no se guarda nada sobre envíos anteriores.",
+    "packages": "{count} paquetes ({manager}); tras la primera lista, solo cambios",
+    "processes": "los {count} procesos principales (solo nombres)",
+    "sent": "se envía",
+    "services": "{count} servicios en ejecución o con error",
+    "smart": "{count} discos",
+    "subtitle": {
+      "paused": "Envío en pausa: nada de esto sale de la máquina hasta que lo reanude.",
+      "sending": "Lo que va a Valtopo en los próximos envíos, con los valores actuales.",
+      "standalone": "No conectado: esto es lo que se enviaría al conectar. Ahora mismo nada sale de la máquina."
+    },
+    "title": "Datos salientes, en directo",
+    "wouldSend": "se enviaría"
+  },
+  "overview": {
+    "agentId": "ID del agente",
+    "allEvents": "Todos los eventos",
+    "allGood": "Todo parece correcto.",
+    "arch": "Arquitectura",
+    "attention": "Requiere atención",
+    "collectorDenied": "{name}: sin permiso",
+    "connections": "Conexiones",
+    "cpu": "CPU",
+    "cpuCaption": "{cores} núcleos · carga {load}",
+    "cpuModel": "Modelo de CPU",
+    "description": "Estado actual de {host}.",
+    "disk": "Disco más lleno",
+    "diskCaption": "{mount} · {total}",
+    "environment": "Entorno",
+    "events": "Eventos recientes",
+    "exposed": "Accesibles desde la red",
+    "failed": "{count} con error",
+    "hostname": "Nombre de host",
+    "interfaceCount": "{count} interfaces",
+    "interfaces": "interfaces",
+    "ips": "Direcciones IP",
+    "kernel": "Kernel",
+    "lastDelivery": "Último envío",
+    "listening": "Puertos TCP en escucha",
+    "machine": "Máquina",
+    "memory": "Memoria",
+    "memoryCaption": "{total} en total · swap {swap}",
+    "memoryTotal": "Memoria",
+    "moreProblems": "{count} más en el mapa →",
+    "mounts": "puntos de montaje",
+    "network": "Red",
+    "noConnections": "El recolector de conexiones aún no ha informado.",
+    "noData": "Aún no hay datos",
+    "noEvents": "Aún no ha pasado nada. Aquí aparecen los cambios de contenedores, servicios, puertos y uso.",
+    "noHost": "Aún no se ha recogido la información del sistema.",
+    "openConnectionMap": "Mapa de conexiones",
+    "openMap": "Abrir mapa",
+    "os": "Sistema operativo",
+    "peers": "Conexiones establecidas",
+    "queue": "Cola",
+    "queueValue": "{count} muestras · {size}",
+    "revoked": "El agente fue revocado en el panel.",
+    "running": "{count} en ejecución",
+    "server": "Servidor",
+    "title": "Resumen",
+    "trend": "{name}, últimas dos horas",
+    "trendWarming": "Las gráficas se completan mientras el agente funciona (un punto cada 30 segundos; se guardan dos horas en memoria).",
+    "uptime": "Tiempo activo"
+  },
+  "preview": {
+    "description": "Exactamente lo que el próximo envío manda al servidor de Valtopo.",
+    "inventory": "Próximo inventario",
+    "noInventory": "No hay inventario pendiente de envío.",
+    "report": "Próximo informe",
+    "title": "Vista previa"
+  },
+  "privacy": {
+    "description": "Elija lo que nunca sale de esta máquina.",
+    "interfaces": {
+      "description": "Su tráfico y sus direcciones no se informan.",
+      "title": "Interfaces de red"
+    },
+    "mounts": {
+      "description": "Los discos montados aquí no se informan.",
+      "title": "Puntos de montaje"
+    },
+    "never": "Los argumentos de procesos, las variables de entorno y el contenido de archivos nunca se leen ni se envían.",
+    "packages": {
+      "description": "Los paquetes coincidentes se excluyen del inventario.",
+      "title": "Nombres de paquetes"
+    },
+    "patterns": "Un valor por línea; se admiten los comodines * y ?.",
+    "title": "Privacidad"
+  },
+  "refresh": {
+    "label": "Actualización automática",
+    "minutes": "Cada {count} min",
+    "next": "siguiente en {seconds} s",
+    "off": "Desactivado",
+    "seconds": "Cada {count} s",
+    "updated": "Actualizado hace {seconds} s"
+  },
+  "state": {
+    "denied": "Sin permiso",
+    "disabled": "Desactivado",
+    "ok": "Activo",
+    "pending": "Pendiente",
+    "unsupported": "No compatible"
+  },
+  "topology": {
+    "browsePackages": "Ver paquetes",
+    "connectionsDescription": "Quién se conecta a esta máquina, en qué puerto, qué programa responde y adónde se conectan esos programas. Se construye a partir de los sockets activos; nada de esto se envía a Valtopo.",
+    "description": "Esta máquina y todo lo que los recolectores encontraron en ella, agrupado en capas como en el mapa de Valtopo.",
+    "enableCollector": "Activarlo en Recolectores →",
+    "howToGrant": "Cómo conceder acceso →",
+    "items": "{count} elementos",
+    "matches": "{count} coincidencias",
+    "noProblems": "No hay problemas aquí.",
+    "placeholder": {
+      "collecting": "Recogiendo…",
+      "denied": "El sistema operativo denegó el acceso.",
+      "disabled": "Este recolector está desactivado.",
+      "empty": "No se encontró nada.",
+      "unsupported": "No disponible en esta máquina."
+    },
+    "problemsOnly": "Solo problemas",
+    "search": "Buscar en el mapa",
+    "showAll": "Mostrar los {count}",
+    "showLess": "Mostrar menos",
+    "title": "Topología",
+    "views": {
+      "connections": "Mapa de conexiones",
+      "label": "Vista",
+      "layers": "Capas"
+    }
+  },
+  "units": {
+    "days": "d",
+    "hours": "h",
+    "minutes": "min",
+    "seconds": "s"
+  }
+}

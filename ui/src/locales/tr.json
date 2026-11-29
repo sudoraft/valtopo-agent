@@ -1,0 +1,707 @@
+{
+  "audit": {
+    "collectorsChanged": "Toplayıcılar değişti",
+    "connected": "Valtopo'ya bağlandı",
+    "disconnected": "Valtopo bağlantısı kesildi",
+    "displayNameChanged": "Görünür ad değişti",
+    "installed": "Kurulum",
+    "login": "Giriş",
+    "passwordChanged": "Şifre değişti",
+    "passwordReset": "Şifre sıfırlandı (CLI)",
+    "paused": "Gönderim duraklatıldı",
+    "privacyChanged": "Gizlilik ayarları değişti",
+    "resumed": "Gönderim sürdürüldü"
+  },
+  "banner": {
+    "revoked": "Bu ajan Valtopo panelinden iptal edildi ve göndermeyi durdurdu. Yerelde çalışmaya devam eder; isterseniz yeni bir tokenla yeniden bağlanın.",
+    "unreachable": "Ajan yanıt vermiyor; son veriler gösteriliyor."
+  },
+  "collector": {
+    "connections": {
+      "description": "Dinleyen portlar ve kimin kiminle konuştuğu (bağlantı haritası için)",
+      "name": "Bağlantılar"
+    },
+    "containers": {
+      "description": "Docker ve Podman konteynerleri",
+      "name": "Konteynerler"
+    },
+    "cpu": {
+      "description": "Kullanım, çekirdek sayısı ve yük ortalaması",
+      "name": "İşlemci"
+    },
+    "disk": {
+      "description": "Bağlama noktası başına doluluk, inode ve IO",
+      "name": "Disk"
+    },
+    "diskHealth": {
+      "description": "SMART durumu ve sıcaklık (smartctl)",
+      "name": "Disk sağlığı"
+    },
+    "host": {
+      "description": "İşletim sistemi, çekirdek, donanım ve IP adresleri",
+      "name": "Sistem bilgisi"
+    },
+    "memory": {
+      "description": "RAM ve takas kullanımı",
+      "name": "Bellek"
+    },
+    "network": {
+      "description": "Arayüz başına trafik ve hatalar",
+      "name": "Ağ"
+    },
+    "packages": {
+      "description": "Kurulu paketler ve sürümleri; yalnızca fark gönderilir",
+      "name": "Paketler"
+    },
+    "processes": {
+      "description": "En çok kaynak kullanan 10 süreç (yalnızca ad)",
+      "name": "Süreçler"
+    },
+    "services": {
+      "description": "Çalışan ve hata veren servisler",
+      "name": "Servisler"
+    }
+  },
+  "collectors": {
+    "description": "Ajanın ne topladığına yalnızca bu makinenin yöneticisi karar verir. Valtopo sunucusu toplayıcıları açamaz veya kapatamaz.",
+    "howTo": "İzin vermek için çalıştırın:",
+    "interval": "Her",
+    "lastRun": "Son çalışma {time}",
+    "localOnly": "Bu makinede kalır",
+    "title": "Toplayıcılar"
+  },
+  "common": {
+    "cancel": "Vazgeç",
+    "close": "Kapat",
+    "copy": "Kopyala",
+    "loading": "Yükleniyor…",
+    "refresh": "Yenile",
+    "save": "Kaydet",
+    "saved": "Kaydedildi"
+  },
+  "connection": {
+    "badge": {
+      "connected": "30 sn'de bir gönderiyor",
+      "disconnecting": "Sunucuya bildiriliyor",
+      "paused": "Hiçbir şey kuyruğa yazılmıyor, gönderilmiyor",
+      "problem": "Yeniden deneniyor",
+      "revoked": "Gönderim durdu",
+      "standalone": "Hiçbir şey gönderilmiyor",
+      "waiting": "Henüz gönderim yok"
+    },
+    "cardTitle": "Valtopo bağlantısı",
+    "connect": "Valtopo'ya bağlan",
+    "connectAgain": "Yeniden bağlan",
+    "connectHelp": "Valtopo panelinden aldığınız Token ID ve Token Secret'ı girin. Ajan kendi anahtarını üretir; token bir kez kullanılır ve iki parçası da saklanmaz.",
+    "connectTitle": "Valtopo'ya bağlan",
+    "connected": "{environment} ortamına bağlandı.",
+    "controlText": "Bağlantı yalnızca dışarı doğrudur. Sunucu bu makineye bağlantı açamaz, komut çalıştıramaz, toplayıcıları değiştiremez veya bağlantıyı kesmenizi engelleyemez.",
+    "controlTitle": "Kontrol sizde",
+    "description": "Valtopo bağlantısı isteğe bağlıdır. İstediğiniz zaman bağlanın, duraklatın veya bağlantıyı kesin.",
+    "disconnect": "Bağlantıyı kes",
+    "disconnectConfirm": "Sunucuya bildirilir ve panel bu ajanı \"bağlantı kesildi\" olarak gösterir; geçmişi panelde kalır. Ajanın anahtarı ve kuyruktaki ölçümler bu makineden silinir, ajan bağımsız çalışmaya devam eder. Yeniden bağlanmak için yeni bir kurulum tokenı gerekir.",
+    "disconnectTitle": "Valtopo bağlantısı kesilsin mi?",
+    "disconnected": "Bağlantı kesildi. Ajan bağımsız çalışmaya devam ediyor.",
+    "disconnectingText": "Valtopo bağlantısı kesiliyor…",
+    "enrolledAt": "Bağlantı tarihi",
+    "explain": {
+      "connected": "Ajan en fazla 30 saniyede bir imzalı istek gönderir. Gönderimi istediğiniz an duraklatabilir veya bağlantıyı kesebilirsiniz; sunucu bu ayarları değiştiremez.",
+      "disconnecting": "Sunucuya bu makinenin Valtopo'dan ayrıldığı bildiriliyor (30 saniye kuralı nedeniyle bir dakika kadar sürebilir). Ardından ajanın kimliği bu makineden silinir.",
+      "paused": "Gönderim duraklatıldı: hiçbir şey kuyruğa yazılmaz veya gönderilmez, panel bu makineyi çevrimdışı gösterir. Yerel arayüz çalışmaya devam eder.",
+      "problem": "Son gönderim başarısız oldu; ajan veriyi kuyrukta tutar ve kendiliğinden yeniden dener.",
+      "revoked": "Bu ajan Valtopo panelinden iptal edildi. Yerelde çalışmaya devam eder; iptalden sonra üretilmiş bir tokenla yeniden bağlanabilirsiniz.",
+      "standalone": "Ajan veri toplar, bu makinede tutar ve burada gösterir: genel bakış, topoloji, envanter. Makineden hiçbir şey çıkmaz. Bu makineyi Valtopo panelinizde görmek isterseniz Valtopo'ya bağlanın.",
+      "waiting": "Kayıtlı; ilk gönderim bir dakika içinde yapılır."
+    },
+    "hideSecret": "Token Secret'ı gizle",
+    "ipDenied": {
+      "text": "Valtopo bu makineyi {ip} adresinden görüyor. Bu adresi paneldeki tokenın izinli IP listesine ekleyin (İzleme → Ajanlar). Kuyruktaki veriler korunur; ajan 5 dakikada bir yeniden dener ve kendiliğinden devam eder.",
+      "textUnknown": "Bu makinenin genel IP adresini paneldeki tokenın izinli IP listesine ekleyin (İzleme → Ajanlar). Kuyruktaki veriler korunur; ajan 5 dakikada bir yeniden dener ve kendiliğinden devam eder.",
+      "title": "Valtopo bu makinenin IP adresini kabul etmiyor"
+    },
+    "manage": "Yönet",
+    "mode": {
+      "connected": "Bağlı",
+      "disconnecting": "Bağlantı kesiliyor…",
+      "paused": "Duraklatıldı",
+      "problem": "Bağlantı sorunu",
+      "revoked": "İptal edildi",
+      "standalone": "Bağımsız",
+      "waiting": "Gönderim bekleniyor"
+    },
+    "never": {
+      "arguments": "Süreç komut satırları ve argümanları",
+      "commands": "Sunucudan burada hiçbir şey çalıştırılamaz",
+      "environment": "Ortam değişkenleri, parolalar, tokenlar",
+      "files": "Dosya içerikleri ve uygulamalarınızın günlükleri"
+    },
+    "neverTitle": "Hiçbir zaman gönderilmeyenler",
+    "optional": "İsteğe bağlı — ajan kendi başına da eksiksiz çalışır.",
+    "pause": "Gönderimi duraklat",
+    "pausedText": "Gönderim duraklatıldı; kuyruğa bir şey yazılmıyor.",
+    "resume": "Gönderimi sürdür",
+    "revokedText": "Panelden iptal edildi; gönderim durdu.",
+    "seePreview": "Gönderilen JSON'un aynısını görün →",
+    "sent": {
+      "host": "Sistem bilgisi ve IP adresleri",
+      "metrics": "İşlemci, bellek, disk ve ağ kullanımı",
+      "packages": "Kurulu paketler (ilk listeden sonra yalnızca değişiklikler)",
+      "states": "Servisler, konteynerler ve toplayıcı durumları"
+    },
+    "sentTitle": "Bağlıyken ne gönderilir",
+    "showSecret": "Token Secret'ı göster",
+    "standaloneText": "Bu makineden hiçbir şey çıkmıyor. Panelinizde görmek istediğinizde Valtopo'ya bağlanın.",
+    "steps": {
+      "1": "Valtopo panelinde İzleme → Ajanlar → Ajan kur ekranını açın.",
+      "2": "Ortamı seçin, tokenı kullanabilecek IP adreslerini girin ve tokenı üretin. Token ID (vt_id_…) ile Token Secret'ı (vt_sec_…) kopyalayın; secret yalnızca bir kez gösterilir.",
+      "3": "İkisini de buraya yapıştırın; makine bir dakika içinde panelde görünür."
+    },
+    "title": "Bağlantı",
+    "tokenId": "Token ID",
+    "tokenSecret": "Token Secret"
+  },
+  "containers": {
+    "allHealthy": "Başarısız denetim yok",
+    "columns": {
+      "cpu": "İşlemci · 1 sa",
+      "disk": "Disk G/Ç",
+      "memory": "Bellek",
+      "name": "Konteyner",
+      "network": "Ağ",
+      "ports": "Portlar",
+      "state": "Durum"
+    },
+    "cpuTotal": "İşlemci (tüm konteynerler)",
+    "cpuTrend": "{name} işlemci kullanımı, son bir saat",
+    "description": "Bu makinedeki Docker ve Podman",
+    "filter": {
+      "all": "Tümü",
+      "problems": "Sorunlu",
+      "running": "Çalışan"
+    },
+    "health": "Sağlık denetimi",
+    "members": "{count} konteyner",
+    "memoryTotal": "Bellek (tüm konteynerler)",
+    "networks": "Ağlar ve akışlar",
+    "networksHint": "Aynı Docker ağındaki konteynerler birbirine ulaşabilir; rakamlar üyelerin toplam trafiğidir.",
+    "noMatch": "Bu filtreye uyan konteyner yok.",
+    "none": "Bu makinede konteyner yok.",
+    "onMap": "Haritada",
+    "openCollectors": "Toplayıcılar'ı aç →",
+    "running": "Çalışan",
+    "stopped": "{count} durmuş",
+    "title": "Konteynerler",
+    "traffic": "Ağ trafiği",
+    "unhealthy": "{count} sağlıksız",
+    "updated": "güncellendi: {time}"
+  },
+  "delivery": {
+    "bytes": "Gönderilen veri (sıkıştırılmış)",
+    "deferred": "Ertelenen (30 sn kuralı)",
+    "deferredHint": "Sunucu 30 saniyelik aralığı beklemeyi istedi; istek ardından yeniden gönderildi.",
+    "failed": "Başarısız",
+    "inventories": "Envanter",
+    "kind": {
+      "inventory": "envanter",
+      "report": "rapor"
+    },
+    "last": "Son istek",
+    "none": "Henüz istek gönderilmedi.",
+    "outcome": {
+      "deferred": "ertelendi",
+      "failed": "başarısız",
+      "ok": "kabul edildi"
+    },
+    "reports": "Rapor",
+    "requests": "İstek",
+    "samples": "Gönderilen ölçüm",
+    "since": "{time} tarihinden beri toplam",
+    "succeeded": "Kabul edilen",
+    "title": "Gönderim istatistikleri"
+  },
+  "describe": {
+    "containerState": {
+      "created": "Oluşturuldu",
+      "dead": "Ölü",
+      "exited": "Kapandı",
+      "paused": "Duraklatıldı",
+      "restarting": "Yeniden başlıyor",
+      "running": "Çalışıyor"
+    },
+    "device": "Aygıt",
+    "diskIo": "Disk G/Ç",
+    "diskUsage": "{total} içinde {used}",
+    "errorsIn": "Gelen hata",
+    "errorsOut": "Giden hata",
+    "healthCheck": "Sağlık denetimi",
+    "healthState": {
+      "healthy": "Sağlıklı",
+      "starting": "Başlıyor",
+      "unhealthy": "Sağlıksız"
+    },
+    "image": "İmaj",
+    "inodes": "Inode",
+    "installed": "Kurulu",
+    "manager": "Paket yöneticisi",
+    "memory": "Bellek",
+    "mount": "Bağlama noktası",
+    "network": "Ağ",
+    "networks": "Ağlar",
+    "packageCount": "{count} kurulu",
+    "pids": "Süreç",
+    "ports": "Portlar",
+    "project": "Compose projesi",
+    "read": "Okuma",
+    "received": "Alınan",
+    "sent": "Gönderilen",
+    "serviceState": {
+      "dead": "Pasif",
+      "exited": "Tamamlandı",
+      "failed": "Hatalı",
+      "listening": "Dinliyor",
+      "running": "Çalışıyor",
+      "stopped": "Durdu"
+    },
+    "size": "Boyut",
+    "smart": "SMART",
+    "smartFailed": "SMART hatalı",
+    "smartPassed": "SMART sağlıklı",
+    "state": "Durum",
+    "status": "Ayrıntı",
+    "temperature": "Sıcaklık",
+    "used": "Dolu",
+    "write": "Yazma"
+  },
+  "displayName": {
+    "description": "Bu makinenin Valtopo'da nasıl görüneceği.",
+    "hint": "Boş bırakılırsa makine adı ({hostname}) kullanılır. Panelde verilen ad önceliklidir; makine adı her zaman saklanır.",
+    "label": "Görünür ad",
+    "saved": "Kaydedildi; bir sonraki envanterle Valtopo'ya ulaşır.",
+    "title": "Paneldeki ad"
+  },
+  "errors": {
+    "badRequest": "İstek geçersiz.",
+    "connection": {
+      "alreadyConnected": "Bu ajan zaten bağlı. Önce bağlantıyı kesin.",
+      "connectFailed": "Bağlanılamadı",
+      "ipDenied": "Valtopo bu makinenin IP adresini ({ip}) kabul etmiyor. Adresi paneldeki tokenın izinli IP listesine ekleyip yeniden bağlanın.",
+      "ipDeniedUnknown": "Valtopo bu makinenin IP adresini kabul etmiyor. Adresi paneldeki tokenın izinli IP listesine ekleyip yeniden bağlanın.",
+      "notConnected": "Bu ajan Valtopo'ya bağlı değil."
+    },
+    "csrf": "Sayfa eskimiş; yeniden yükleyin.",
+    "internal": "Ajanda bir sorun oluştu; Kayıtlar ekranına bakın.",
+    "login": {
+      "failed": "Kullanıcı adı veya şifre hatalı.",
+      "locked": "Çok fazla hatalı deneme."
+    },
+    "maintenance": {
+      "passwordMismatch": "Yeni şifreler aynı değil.",
+      "passwordShort": "Yeni şifre en az 12 karakter olmalı.",
+      "updateFailed": "Son sürüm bilgisi alınamadı.",
+      "wrongPassword": "Mevcut şifre hatalı."
+    },
+    "network": "Ajana ulaşılamadı.",
+    "notFound": "Bulunamadı.",
+    "session": "Oturumunuz sona erdi; yeniden giriş yapın."
+  },
+  "events": {
+    "description": "Bu makinede değişenler: konteynerler, servisler, yeni dinleyen portlar, config.yaml'daki eşiklerin üstündeki kullanım ve arızalanan diskler. Burada 30 gün saklanır; hiç gönderilmez.",
+    "emptyText": "Bir konteyner durduğunda, bir servis çöktüğünde, bir port açıldığında veya bir disk dolduğunda burada kaydedilir.",
+    "emptyTitle": "Olay yok",
+    "filter": {
+      "all": "Tümü",
+      "critical": "Kritik",
+      "label": "Önem",
+      "problems": "Sorunlar"
+    },
+    "loadMore": "Daha eski olayları yükle",
+    "search": "Olaylarda ara",
+    "title": "Olaylar"
+  },
+  "header": {
+    "language": "Dil",
+    "navigation": "Sayfalar",
+    "signOut": "Çıkış yap",
+    "themeDark": "Koyu temaya geç",
+    "themeLight": "Açık temaya geç"
+  },
+  "health": {
+    "critical": "Kritik",
+    "healthy": "Sağlıklı",
+    "offline": "Durmuş",
+    "unknown": "Bilinmiyor",
+    "warning": "Uyarı"
+  },
+  "inventory": {
+    "allHealth": "Tüm durumlar",
+    "allKinds": "Tüm türler",
+    "columns": {
+      "detail": "Ayrıntı",
+      "name": "Ad",
+      "status": "Durum",
+      "value": "Değer"
+    },
+    "count": "{count} öğe",
+    "description": "Bu makinedeki her şey: arayüzler, konteynerler, servisler, süreçler, diskler ve kurulu paketler.",
+    "emptyDescription": "Aramayı veya filtreleri değiştirin.",
+    "emptyTitle": "Eşleşen bir şey yok",
+    "health": "Durum",
+    "installed": "Kurulu",
+    "kind": "Tür",
+    "search": "Ad, imaj, durum, sürüm…",
+    "showMore": "Daha fazla göster ({count} kaldı)",
+    "showOnMap": "Haritada göster",
+    "title": "Envanter",
+    "view": {
+      "list": "Liste",
+      "tree": "Hiyerarşi"
+    }
+  },
+  "kind": {
+    "container": "Konteynerler",
+    "disk": "Diskler",
+    "host": "Makine",
+    "interface": "Ağ arayüzleri",
+    "package": "Paketler",
+    "packages": "Paketler",
+    "process": "Süreçler",
+    "service": "Servisler",
+    "smart": "Disk sağlığı (SMART)"
+  },
+  "layer": {
+    "network": "Ağ katmanı",
+    "software": "Yazılım katmanı",
+    "storage": "Depolama katmanı",
+    "workloads": "İş yükü katmanı"
+  },
+  "login": {
+    "features": {
+      "containers": {
+        "text": "Durum, sağlık denetimi, işlemci, bellek, trafik, portlar ve onları bağlayan ağlar.",
+        "title": "Ayrıntılı konteynerler"
+      },
+      "control": {
+        "text": "Toplayıcılar, gizlilik filtreleri, duraklatma ve bağlantıyı kesme burada ayarlanır, sunucudan asla.",
+        "title": "Karar sizin"
+      },
+      "outbound": {
+        "text": "Açık port yok; sunucu içeri bağlanamaz, komut çalıştıramaz.",
+        "title": "Yalnızca dışarı"
+      },
+      "privacy": {
+        "text": "Komut satırları, ortam değişkenleri ve dosya içerikleri hiç okunmaz.",
+        "title": "Varsayılan olarak gizli"
+      },
+      "signed": {
+        "text": "MIT lisanslı açık kaynak; her sürüm imzalı ve SBOM ile gelir.",
+        "title": "İmzalı ve denetlenebilir"
+      },
+      "standalone": {
+        "text": "Bağımsız kurun; siz bağlayana kadar makineden hiçbir şey çıkmaz.",
+        "title": "Sunucusuz çalışır"
+      },
+      "topology": {
+        "text": "Ağ, iş yükü, depolama ve yazılım katmanları; kurulu her şeyin aranabilir listesi.",
+        "title": "Topoloji ve envanter"
+      },
+      "transparent": {
+        "text": "Önizleme ekranı bir sonraki gönderimin JSON'unu birebir gösterir.",
+        "title": "Gizli hiçbir şey yok"
+      }
+    },
+    "headline": "Makineniz, haritada — sizin kurallarınızla.",
+    "help": {
+      "forgotText": "Bu makinede yönetici yetkisiyle yenisini üretin:",
+      "forgotTitle": "Unuttunuz mu?",
+      "passwordText": "Ajan kurulurken bir kez ekrana yazıldı (Docker'da konteynerin ilk günlük satırlarında). Yalnızca özeti saklanır.",
+      "passwordTitle": "Şifre nerede?",
+      "remoteText": "Bir yönetici config.yaml dosyasında (ui.host, ui.allowed_ips) başka adreslere açmadıkça arayüz yalnızca bu makinede dinler. Aksi hâlde bir SSH tüneli açıp kendi bilgisayarınızda 127.0.0.1:{port} adresine gidin:",
+      "remoteTitle": "Başka bir bilgisayardan mı bağlanıyorsunuz?",
+      "security": "Beş hatalı şifreden sonra her denemede bekleme süresi ikiye katlanır. Oturumlar 30 dakika işlem yapılmazsa kapanır."
+    },
+    "intro": "Valtopo ajanı bu makinede çalışan her şeyi — servisleri, konteynerleri, diskleri, ağları, paketleri — keşfeder ve inceleyebileceğiniz bir topoloji olarak çizer. Kendi başına çalışır; Valtopo'ya bağlamak sizin tercihinizdir.",
+    "openSource": "Açık kaynak",
+    "password": "Şifre",
+    "submit": "Giriş yap",
+    "subtitle": "{host} üzerindeki Valtopo ajanını yönetin.",
+    "title": "Giriş yap",
+    "username": "Kullanıcı adı",
+    "wait": "{seconds} sn sonra tekrar deneyin."
+  },
+  "logs": {
+    "action": "İşlem",
+    "actor": "Kim",
+    "agent": "Ajan günlüğü (son 1000 satır)",
+    "at": "Zaman",
+    "audit": "Ayar değişiklikleri",
+    "description": "Ajan günlüğü ve bu arayüzden veya komut satırından yapılan her değişiklik.",
+    "detail": "Ayrıntı",
+    "title": "Kayıtlar"
+  },
+  "maintenance": {
+    "access": {
+      "address": "Adres",
+      "allowed": "İzinli IP'ler",
+      "allowedNone": "Yok — yalnızca bu makine",
+      "allowedUnused": "Arayüz 127.0.0.1'de dinlediği sürece kullanılmaz; uygulanması için ui.host değerini 0.0.0.0 yapın.",
+      "certificate": "Sertifika",
+      "closed": "Yalnızca bu makine (henüz izinli IP yok)",
+      "example": "Örnek: arayüzü bir adrese ve bir ağa açmak",
+      "file": "Yapılandırma dosyası",
+      "help": "Bu arayüzü kimlerin açabileceği. Yalnızca bu makinenin yöneticilerinin düzenleyebildiği yapılandırma dosyasından gelir.",
+      "hours": "{count} sa",
+      "local": "Yalnızca bu makine",
+      "minutes": "{count} dk",
+      "mode": "Erişilebildiği yer",
+      "open": "Bu makine ve izinli IP'ler",
+      "ownCertificate": "Kendi sertifikanız",
+      "restart": "Dosyayı yönetici olarak düzenleyin, \"valtopo-agent config\" ile denetleyin, ardından servisi yeniden başlatın. Diğer adresler oturum açma sayfasına ulaşmadan reddedilir; 127.0.0.1 dışındaki her adreste arayüz HTTPS ile sunulur.",
+      "selfSigned": "Kendinden imzalı (bir kez üretilir)",
+      "session": "Oturum",
+      "sessionValue": "{idle} hareketsizlikte, en geç {lifetime} sonra biter",
+      "title": "Ağ erişimi"
+    },
+    "changePassword": "Şifreyi değiştir",
+    "checkUpdate": "Son sürümü denetle",
+    "confirm": "Yeni şifre (tekrar)",
+    "current": "Mevcut şifre",
+    "currentVersion": "Mevcut sürüm",
+    "description": "Bu ajanın yönetici şifresi, güncellemeleri ve ağ erişimi.",
+    "latest": "Son sürüm",
+    "new": "Yeni şifre (en az 12 karakter)",
+    "password": "Yönetici şifresi",
+    "passwordChanged": "Şifre değişti; diğer oturumlar kapatıldı.",
+    "passwordHelp": "Değiştirince diğer tüm oturumlar kapanır.",
+    "title": "Bakım",
+    "updates": "Güncellemeler",
+    "updatesHelp": "Ajan kendiliğinden güncellenmez. Yeni sürümü kurulum betiğini yeniden çalıştırarak kurun; betik önce imzayı doğrular."
+  },
+  "nav": {
+    "collectors": "Toplayıcılar",
+    "connection": "Bağlantı",
+    "events": "Olaylar",
+    "inventory": "Envanter",
+    "logs": "Kayıtlar",
+    "maintenance": "Bakım",
+    "overview": "Genel bakış",
+    "preview": "Önizleme",
+    "privacy": "Gizlilik",
+    "topology": "Topoloji"
+  },
+  "netmap": {
+    "columns": {
+      "clients": "Gelen istemciler",
+      "dests": "Giden hedefler"
+    },
+    "emptyTitle": "Henüz bağlantı verisi yok",
+    "exposedNote": "Bu port tüm arayüzlerde dinliyor. Güvenlik duvarının yalnızca erişmesi gerekenlere izin verdiğinden emin olun.",
+    "exposedOnly": "Yalnızca ağa açık olanlar",
+    "exposure": {
+      "address": "Tek arayüz",
+      "all": "Tüm arayüzler",
+      "loopback": "Yalnızca bu makine"
+    },
+    "facts": {
+      "addresses": "Bağlı adresler",
+      "connections": "Bağlantılar",
+      "containerPort": "Konteyner portu",
+      "image": "İmaj",
+      "inbound": "Gelen bağlantılar",
+      "internal": "Bu makineden çağrılar",
+      "networks": "Ağlar",
+      "outbound": "Giden bağlantılar",
+      "ports": "Portlar"
+    },
+    "from": "Gelen",
+    "hiddenNote": "{count} soket, ajanın okuyamadığı süreçlere ait. Adlarını görmek için Toplayıcılar'da süreç yetkisini verin.",
+    "howTo": "Bağlantılarını görmek için bir öğenin üzerine gelin veya seçin.",
+    "kind": {
+      "client": "Gelen istemci",
+      "container": "Konteyner",
+      "dest": "Giden hedef",
+      "port": "Dinleyen port",
+      "process": "Program",
+      "unknown": "Program"
+    },
+    "legend": {
+      "exposed": "Ağdan erişilebilir",
+      "internal": "Makine içi çağrı",
+      "localOnly": "Yalnızca bu makine",
+      "private": "Özel ağ",
+      "public": "İnternet"
+    },
+    "noClients": "Başka makineden yok",
+    "noDests": "Yok",
+    "noServices": "Burada port dinleyen program yok.",
+    "others": "Yalnızca dışarı bağlanan programlar",
+    "outboundCount": "{count} giden bağlantı",
+    "processHidden": "süreç okunamadı",
+    "scope": {
+      "loopback": "Loopback",
+      "private": "Özel ağ",
+      "public": "İnternet"
+    },
+    "search": "Port, program veya IP ara",
+    "showLoopback": "Loopback trafiği",
+    "showUdp": "UDP portları",
+    "stats": {
+      "clients": "Gelen istemciler",
+      "dests": "Giden hedefler",
+      "exposed": "Ağdan erişilebilir",
+      "ports": "Dinleyen portlar",
+      "programs": "Programlar ve konteynerler"
+    },
+    "to": "Giden",
+    "unknownNote": "İşletim sistemi bu soketlerin hangi programa ait olduğunu ajana söylemedi.",
+    "unknownProcess": "Bilinmeyen süreç"
+  },
+  "outgoing": {
+    "anyMoment": "birazdan",
+    "collecting": "toplanıyor…",
+    "containers": "{count} konteyner, {running} çalışıyor",
+    "cores": "{count} çekirdek",
+    "inSeconds": "{seconds} sn sonra",
+    "included": "{total} toplayıcıdan {count} tanesi dahil",
+    "interfaces": "{count} arayüz",
+    "ips": "{count} IP adresi",
+    "mounts": "{count} bağlama noktası",
+    "nextInventory": "Sıradaki: envanter",
+    "nextReport": "Sıradaki: rapor (kuyrukta {count} ölçüm)",
+    "note": "Değerler sayfayla birlikte yenilenir; geçmiş gönderimler hakkında hiçbir kayıt tutulmaz.",
+    "packages": "{count} paket ({manager}); ilk listeden sonra yalnızca değişiklikler",
+    "processes": "en yoğun {count} süreç (yalnızca ad)",
+    "sent": "gidiyor",
+    "services": "{count} çalışan veya hatalı servis",
+    "smart": "{count} disk",
+    "subtitle": {
+      "paused": "Gönderim duraklatıldı: siz sürdürene kadar bunların hiçbiri makineden çıkmaz.",
+      "sending": "Sıradaki gönderimlerde Valtopo'ya gidenler, güncel değerleriyle.",
+      "standalone": "Bağlı değil: bağlanırsanız gidecek olanlar bunlar. Şu an makineden hiçbir şey çıkmıyor."
+    },
+    "title": "Giden veri, canlı",
+    "wouldSend": "gidecek"
+  },
+  "overview": {
+    "agentId": "Ajan kimliği",
+    "allEvents": "Tüm olaylar",
+    "allGood": "Her şey yolunda görünüyor.",
+    "arch": "Mimari",
+    "attention": "İlgilenilmesi gerekenler",
+    "collectorDenied": "{name}: izin yok",
+    "connections": "Bağlantılar",
+    "cpu": "İşlemci",
+    "cpuCaption": "{cores} çekirdek · yük {load}",
+    "cpuModel": "İşlemci modeli",
+    "description": "{host} makinesinin güncel durumu.",
+    "disk": "En dolu disk",
+    "diskCaption": "{mount} · {total}",
+    "environment": "Ortam",
+    "events": "Son olaylar",
+    "exposed": "Ağdan erişilebilir",
+    "failed": "{count} hatalı",
+    "hostname": "Makine adı",
+    "interfaceCount": "{count} arayüz",
+    "interfaces": "arayüz",
+    "ips": "IP adresleri",
+    "kernel": "Çekirdek",
+    "lastDelivery": "Son gönderim",
+    "listening": "Dinleyen TCP portları",
+    "machine": "Makine",
+    "memory": "Bellek",
+    "memoryCaption": "toplam {total} · takas {swap}",
+    "memoryTotal": "Bellek",
+    "moreProblems": "Haritada {count} tane daha →",
+    "mounts": "bağlama noktası",
+    "network": "Ağ",
+    "noConnections": "Bağlantı toplayıcısı henüz veri göndermedi.",
+    "noData": "Henüz veri yok",
+    "noEvents": "Henüz bir şey olmadı. Konteyner, servis, port ve kullanım değişiklikleri burada görünür.",
+    "noHost": "Sistem bilgisi henüz toplanmadı.",
+    "openConnectionMap": "Bağlantı haritası",
+    "openMap": "Haritayı aç",
+    "os": "İşletim sistemi",
+    "peers": "Kurulu bağlantılar",
+    "queue": "Kuyruk",
+    "queueValue": "{count} ölçüm · {size}",
+    "revoked": "Ajan panelden iptal edildi.",
+    "running": "{count} çalışıyor",
+    "server": "Sunucu",
+    "title": "Genel bakış",
+    "trend": "{name}, son iki saat",
+    "trendWarming": "Grafikler ajan çalıştıkça dolar (30 saniyede bir nokta, son iki saat bellekte tutulur).",
+    "uptime": "Çalışma süresi"
+  },
+  "preview": {
+    "description": "Bir sonraki gönderimde Valtopo sunucusuna tam olarak giden veri.",
+    "inventory": "Sıradaki envanter",
+    "noInventory": "Gönderilmeyi bekleyen envanter yok.",
+    "report": "Sıradaki rapor",
+    "title": "Önizleme"
+  },
+  "privacy": {
+    "description": "Bu makineden hiç çıkmayacakları seçin.",
+    "interfaces": {
+      "description": "Trafikleri ve adresleri bildirilmez.",
+      "title": "Ağ arayüzleri"
+    },
+    "mounts": {
+      "description": "Buraya bağlı diskler bildirilmez.",
+      "title": "Bağlama noktaları"
+    },
+    "never": "Süreç argümanları, ortam değişkenleri ve dosya içerikleri hiçbir zaman okunmaz ve gönderilmez.",
+    "packages": {
+      "description": "Eşleşen paketler envantere eklenmez.",
+      "title": "Paket adları"
+    },
+    "patterns": "Her satıra bir değer; * ve ? desenleri kullanılabilir.",
+    "title": "Gizlilik"
+  },
+  "refresh": {
+    "label": "Otomatik yenileme",
+    "minutes": "{count} dk'da bir",
+    "next": "sonraki {seconds} sn sonra",
+    "off": "Kapalı",
+    "seconds": "{count} sn'de bir",
+    "updated": "{seconds} sn önce güncellendi"
+  },
+  "state": {
+    "denied": "İzin yok",
+    "disabled": "Kapalı",
+    "ok": "Çalışıyor",
+    "pending": "Bekliyor",
+    "unsupported": "Desteklenmiyor"
+  },
+  "topology": {
+    "browsePackages": "Paketlere göz at",
+    "connectionsDescription": "Bu makineye kim, hangi porttan bağlanıyor; hangi program yanıt veriyor ve bu programlar nereye bağlanıyor. Canlı soketlerden çizilir; buradaki hiçbir şey Valtopo'ya gönderilmez.",
+    "description": "Bu makine ve toplayıcıların üzerinde bulduğu her şey, Valtopo haritasındaki gibi katmanlara ayrılmış hâlde.",
+    "enableCollector": "Toplayıcılar'dan açın →",
+    "howToGrant": "Nasıl izin verilir →",
+    "items": "{count} öğe",
+    "matches": "{count} eşleşme",
+    "noProblems": "Burada sorun yok.",
+    "placeholder": {
+      "collecting": "Toplanıyor…",
+      "denied": "İşletim sistemi izin vermedi.",
+      "disabled": "Bu toplayıcı kapalı.",
+      "empty": "Hiçbir şey bulunamadı.",
+      "unsupported": "Bu makinede kullanılamıyor."
+    },
+    "problemsOnly": "Yalnızca sorunlar",
+    "search": "Haritada ara",
+    "showAll": "{count} öğenin tümü",
+    "showLess": "Daha az göster",
+    "title": "Topoloji",
+    "views": {
+      "connections": "Bağlantı haritası",
+      "label": "Görünüm",
+      "layers": "Katmanlar"
+    }
+  },
+  "units": {
+    "days": "g",
+    "hours": "sa",
+    "minutes": "dk",
+    "seconds": "sn"
+  }
+}

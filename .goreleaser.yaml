@@ -1,0 +1,75 @@
+# Release build: git tag v1.0.0 && git push --tags → .github/workflows/release.yml runs this.
+# Archive names carry no version, so the install scripts can fetch "releases/latest/download/<name>".
+version: 2
+project_name: valtopo-agent
+
+before:
+  hooks:
+    # The server address is baked into the binary for good: refuse to release with anything but an https:// address
+    # (a development build points at http://localhost; a missing variable already fails in the ldflags template).
+    - sh -c 'case "$VALTOPO_SERVER_URL" in https://?*) ;; *) echo "VALTOPO_SERVER_URL must be an https:// address" >&2; exit 1 ;; esac'
+    # A check, not a fix: the release must be built from exactly the committed go.mod/go.sum.
+    - go mod tidy -diff
+    - go test ./...
+
+builds:
+  - id: valtopo-agent
+    main: ./cmd/valtopo-agent
+    binary: valtopo-agent
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    # Same sources, same binary: no build paths (-trimpath), no build ID, file times taken from the commit.
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    ldflags:
+      - -s -w -buildid=
+      - -X github.com/sudoraft/valtopo-agent/internal/buildinfo.Version={{ .Version }}
+      - -X github.com/sudoraft/valtopo-agent/internal/buildinfo.Commit={{ .ShortCommit }}
+      # The server address is embedded in the binary and cannot be changed at runtime.
+      - -X github.com/sudoraft/valtopo-agent/internal/buildinfo.ServerURL={{ .Env.VALTOPO_SERVER_URL }}
+    goos: [linux, windows, darwin]
+    goarch: [amd64, arm64, arm]
+    goarm: ["7"]
+    ignore:
+      - goos: windows
+        goarch: arm
+      - goos: darwin
+        goarch: arm
+
+archives:
+  - name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}"
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+
+# An SBOM (SPDX) is published for every archive.
+sboms:
+  - artifacts: archive
+
+# checksums.txt gets a keyless cosign signature through GitHub OIDC. The install scripts verify that the certificate
+# was issued to this repository's release.yml workflow.
+signs:
+  - cmd: cosign
+    certificate: "${artifact}.pem"
+    signature: "${artifact}.sig"
+    args: ["sign-blob", "--output-certificate=${certificate}", "--output-signature=${signature}", "${artifact}", "--yes"]
+    artifacts: checksum
+    output: true
+
+release:
+  github:
+    owner: sudoraft
+    name: valtopo-agent
+  draft: false
+  prerelease: auto
+
+changelog:
+  sort: asc

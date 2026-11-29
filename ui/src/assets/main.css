@@ -1,0 +1,179 @@
+/* Design tokens of the local UI. They mirror the Valtopo panel (Frontend/app/assets/css/main.css) so the agent
+   looks and feels like the product: same colors, typography and radii, light and dark themes. */
+@import "tailwindcss";
+@import "./fonts.css";
+
+/* The dark theme is class based (<html class="dark">). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light theme */
+:root,
+.light {
+  --canvas: #f2f4f9;
+  --surface: #ffffff;
+  --raised: #f7f9fc;
+  --overlay: #ffffff;
+  --line: #dde3ee;
+  --line-strong: #c3ccdc;
+  --ink: #0d1730;
+  --ink-soft: #46536d;
+  --ink-faint: #76829a;
+
+  --accent: #0a8f82;
+  --accent-strong: #08786d;
+  --accent-ink: #ffffff;
+  --accent-wash: #0a8f8214;
+  --violet: #5b4be0;
+  --blue: #1f6fe0;
+
+  --ok: #12905c;
+  --warn: #b87503;
+  --bad: #d03a47;
+  --off: #76829a;
+
+  /* Topology layer colors */
+  --layer-blue: #1f6fe0;
+  --layer-teal: #0a8f82;
+  --layer-slate: #64728c;
+  --layer-amber: #b87503;
+
+  --elevation-panel: 0 1px 2px #0d173010, 0 8px 24px -12px #0d173024;
+  --elevation-float: 0 2px 6px #0d173014, 0 24px 48px -20px #0d173038;
+}
+
+/* Dark theme (default) */
+.dark {
+  --canvas: #070c18;
+  --surface: #0d1425;
+  --raised: #131c31;
+  --overlay: #18233c;
+  --line: #1f2a44;
+  --line-strong: #2e3c5d;
+  --ink: #e8edf7;
+  --ink-soft: #a5b1c8;
+  --ink-faint: #6c7a96;
+
+  --accent: #36d6c3;
+  --accent-strong: #6aeadb;
+  --accent-ink: #03211d;
+  --accent-wash: #36d6c31a;
+  --violet: #9184ff;
+  --blue: #5aa2ff;
+
+  --ok: #3ecf8e;
+  --warn: #f5b544;
+  --bad: #f2616b;
+  --off: #6c7a96;
+
+  --layer-blue: #5aa2ff;
+  --layer-teal: #36d6c3;
+  --layer-slate: #8e9cba;
+  --layer-amber: #f5b544;
+
+  --elevation-panel: 0 1px 0 #ffffff08 inset, 0 12px 32px -16px #00000080;
+  --elevation-float: 0 1px 0 #ffffff0a inset, 0 28px 64px -24px #000000b3;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-overlay: var(--overlay);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-wash: var(--accent-wash);
+  --color-violet: var(--violet);
+  --color-blue: var(--blue);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-off: var(--off);
+  --shadow-panel: var(--elevation-panel);
+  --shadow-float: var(--elevation-float);
+}
+
+/* Theme-independent tokens: fonts, radii, easing */
+@theme {
+  --font-display: "Archivo Variable", "IBM Plex Sans", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius-control: 7px;
+  --radius-panel: 12px;
+  --radius-stage: 18px;
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* Headings use Archivo's wide cut, which carries the brand's technical character. */
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+/* Aligned digits in tables and metrics */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Contour pattern borrowed from topographic maps: empty states and section backgrounds */
+@utility contour-bg {
+  background-image:
+    repeating-radial-gradient(
+      ellipse 120% 90% at 20% 0%,
+      transparent 0 38px,
+      color-mix(in srgb, var(--line) 70%, transparent) 38px 39px
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

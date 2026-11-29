@@ -1,0 +1,61 @@
+# systemd unit of the Valtopo agent. "valtopo-agent install" writes this unit itself (internal/service/service.go);
+# this file is for manual installation and review.
+#
+# The agent sees the filesystem read-only and writes only to /var/lib/valtopo-agent. Extra privileges can come only
+# from CapabilityBoundingSet, granted explicitly by the administrator:
+#   sudo systemctl edit valtopo-agent
+#     [Service]
+#     AmbientCapabilities=CAP_SYS_PTRACE CAP_DAC_READ_SEARCH   # to see all processes
+#     AmbientCapabilities=CAP_SYS_RAWIO                         # for SMART (smartctl)
+#     SupplementaryGroups=disk                                  # SMART access to disk devices
+#   Docker containers: membership of the "docker" group (sudo usermod -aG docker valtopo-agent) is ROOT-EQUIVALENT
+#   (the Docker API can start a privileged container with / mounted) and gives up the "runs without root" model.
+#   Prefer a read-only socket proxy that allows only GET /containers/json and GET /containers/{id}/stats, with
+#   Environment=DOCKER_HOST=unix:///run/valtopo-docker.sock (see docs/collectors.md), or rootless Docker/Podman.
+#
+# Hardening that is left out on purpose because it breaks collectors: PrivateDevices and DevicePolicy=closed (hide
+# the disk devices and drop CAP_SYS_RAWIO: no SMART), ProtectProc=invisible (hides PID 1, whose /proc/1/mountinfo
+# the disk collector reads, and every other user's processes).
+
+[Unit]
+Description=Valtopo monitoring agent (open source, outbound-only)
+Documentation=https://github.com/sudoraft/valtopo-agent
+Wants=network-online.target
+After=network-online.target
+ConditionFileIsExecutable=/usr/local/bin/valtopo-agent
+
+[Service]
+ExecStart=/usr/local/bin/valtopo-agent run
+User=valtopo-agent
+Group=valtopo-agent
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/valtopo-agent
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+MemoryDenyWriteExecute=yes
+ProtectKernelLogs=yes
+RemoveIPC=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+MemoryMax=512M
+LimitNOFILE=8192
+CapabilityBoundingSet=CAP_SYS_PTRACE CAP_DAC_READ_SEARCH CAP_SYS_RAWIO
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

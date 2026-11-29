@@ -1,0 +1,117 @@
+# On a v* tag: goreleaser builds every platform with SBOMs and a cosign signature, then a multi-arch Docker image.
+# The install scripts check that the signing certificate came from this workflow; rename it and update them too.
+#
+# Third-party actions are pinned to a full commit SHA (the comment is the tag it belongs to); they are updated by hand.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+# Nothing by default; each job asks only for what it needs.
+permissions:
+  contents: read
+
+# One release per tag at a time, never cancelled half way.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  VALTOPO_SERVER_URL: https://agent.valtopo.com
+  # The newest patch release of this Go line (see ci.yml): go.mod names only the minimum version.
+  GO_VERSION: "1.27"
+  # cosign 2.x on purpose: .goreleaser.yaml writes a detached signature and certificate (checksums.txt.sig/.pem),
+  # which the install scripts download. cosign 3 signs only into a bundle ("sign-blob" without --bundle fails), so
+  # moving to it means changing .goreleaser.yaml, both install scripts and the documentation together.
+  COSIGN_VERSION: v2.6.5
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # create the GitHub release and upload the archives
+      id-token: write # cosign keyless signature of checksums.txt
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          check-latest: true
+          # A release is built from the sources alone, not from a cache another workflow run could have filled.
+          cache: false
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: ${{ env.COSIGN_VERSION }}
+      - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: release
+    permissions:
+      contents: read
+      packages: write # push to ghcr.io
+      id-token: write # cosign keyless signature of the image
+    env:
+      IMAGE: ghcr.io/sudoraft/valtopo-agent
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: ${{ env.COSIGN_VERSION }}
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # A pre-release tag (v1.2.0-rc.1) is published under its own name only: "latest" stays on the last stable
+      # release, like "releases/latest" on GitHub (prerelease: auto in .goreleaser.yaml).
+      - id: tags
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          {
+            echo "list<<END_OF_TAGS"
+            echo "$IMAGE:$REF_NAME"
+            case "$REF_NAME" in *-*) ;; *) echo "$IMAGE:latest" ;; esac
+            echo "END_OF_TAGS"
+          } >> "$GITHUB_OUTPUT"
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: packaging/Dockerfile
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          push: true
+          # Build provenance and an SBOM are attached to the image as attestations.
+          provenance: mode=max
+          sbom: true
+          build-args: |
+            VERSION=${{ github.ref_name }}
+            COMMIT=${{ github.sha }}
+            SERVER_URL=${{ env.VALTOPO_SERVER_URL }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/sudoraft/valtopo-agent
+            org.opencontainers.image.version=${{ github.ref_name }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=MIT
+          tags: ${{ steps.tags.outputs.list }}
+      - name: sign the image
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: cosign sign --yes "$IMAGE@$DIGEST"

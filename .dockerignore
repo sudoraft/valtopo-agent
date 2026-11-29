@@ -1,0 +1,11 @@
+# Build context of packaging/Dockerfile. Allow-list: only what "go build" needs goes into the image build. Anything
+# else stays out on purpose, above all the local development database in .data/ (the agent's private key and the
+# administrator password hash), .env files and ui/node_modules (the compiled UI is in internal/localui/dist).
+*
+!go.mod
+!go.sum
+!cmd/
+!internal/
+**/.DS_Store
+**/.env
+**/.env.*

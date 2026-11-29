@@ -1,0 +1,111 @@
+# When main changes (a push, or a pull request into it): formatting, vet, tests (with the race detector), the web UI,
+# a build for every platform and a scan of the dependencies for known vulnerabilities. There is no scheduled run.
+#
+# Third-party actions are pinned to a full commit SHA (the comment is the tag it belongs to); they are updated by hand.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# The newest patch release of this Go line, the one packaging/Dockerfile builds with. Not "go-version-file: go.mod":
+# go.mod names the minimum version (1.27.4), and setup-go would install exactly that, without the security fixes of
+# the later patch releases.
+env:
+  GO_VERSION: "1.27"
+
+# A newer push to the same branch or pull request replaces the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          check-latest: true
+      - name: gofmt
+        if: runner.os == 'Linux'
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      # The compiled UI is committed (go build must work without Node); it has to match the sources.
+      - name: committed dist is up to date
+        run: git diff --exit-code -- ../internal/localui/dist
+
+  cross-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        target: [linux/amd64, linux/arm64, linux/arm, windows/amd64, windows/arm64, darwin/amd64, darwin/arm64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          check-latest: true
+      - name: build ${{ matrix.target }}
+        run: |
+          GOOS="${TARGET%/*}" GOARCH="${TARGET#*/}" GOARM=7 CGO_ENABLED=0 go build -trimpath ./cmd/valtopo-agent
+        env:
+          TARGET: ${{ matrix.target }}
+
+  # Known vulnerabilities in the Go dependencies (only the ones the agent's code actually reaches) and in the web UI's
+  # npm packages. Kept apart from "test" so a new advisory is not mistaken for a broken build.
+  vulnerabilities:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          check-latest: true
+      # The version is fixed; the Go checksum database verifies the module. The agent ships for three operating
+      # systems and each has its own code paths.
+      - name: govulncheck
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          for os in linux windows darwin; do
+            echo "== GOOS=$os"
+            GOOS="$os" "$(go env GOPATH)/bin/govulncheck" ./...
+          done
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: bun audit
+        working-directory: ui
+        run: bun audit

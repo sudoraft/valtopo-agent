@@ -1,0 +1,16 @@
+# Build output
+/valtopo-agent
+/valtopo-agent.exe
+/dist/
+*.test
+# Local development database (VALTOPO_DATA_DIR)
+/.data/
+# Web UI dependencies (the compiled UI in internal/localui/dist is committed)
+/ui/node_modules/
+# Environment files may hold a Token Secret; examples stay tracked.
+.env
+.env.*
+!.env.example
+# OS and editor files
+.DS_Store
+.idea/
