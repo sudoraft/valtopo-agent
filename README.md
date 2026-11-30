@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="ui/public/favicon.svg" alt="Valtopo" width="96" height="96">
+</p>
+
 # Valtopo Agent
 
 **English** · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
