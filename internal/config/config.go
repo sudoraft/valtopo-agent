@@ -7,7 +7,9 @@
 // edited from the UI.
 //
 // A missing file means the defaults (UI on 127.0.0.1:7878, this machine only). Unknown keys are rejected so a typo
-// cannot silently fall back to a default. Changes take effect when the service restarts.
+// cannot silently fall back to a default. Changes take effect when the service restarts. The UI address (host, port,
+// allowed IPs) can also be given to "run" as flags or environment variables, which win over the file (see Override);
+// that is how a container is configured without a file of its own.
 package config
 
 import (
@@ -114,15 +116,49 @@ func Load(path string) (*Config, error) {
 		return nil, i18n.New("config.parse", "path", path, "detail", err.Error())
 	}
 	if err := cfg.validate(); err != nil {
-		// Every validation message starts with "{path}:", so the file is named in the reader's language too.
-		message := i18n.Wrap(err, "config.parse")
-		if message.Args == nil {
-			message.Args = map[string]string{}
-		}
-		message.Args["path"] = path
-		return nil, message
+		return nil, withSource(err, path)
 	}
 	return cfg, nil
+}
+
+// Override replaces the local UI address of the file with values given to the process itself, on the command line or
+// in its environment, and checks the result like the file. An empty value keeps the file's setting; allowedIPs is a
+// comma-separated list that replaces the file's list. source names where the values came from in error messages.
+//
+// Whoever starts the process can already edit the file, so this hands nobody new control over who reaches the UI.
+func (c *Config) Override(host, port, allowedIPs, source string) error {
+	if host = strings.TrimSpace(host); host != "" {
+		c.UI.Host = host
+	}
+	if port = strings.TrimSpace(port); port != "" {
+		number, err := strconv.Atoi(port)
+		if err != nil {
+			return withSource(i18n.New("config.badPort", "value", port), source)
+		}
+		c.UI.Port = number
+	}
+	if strings.TrimSpace(allowedIPs) != "" {
+		c.UI.AllowedIPs = nil
+		for _, entry := range strings.Split(allowedIPs, ",") {
+			if entry = strings.TrimSpace(entry); entry != "" {
+				c.UI.AllowedIPs = append(c.UI.AllowedIPs, entry)
+			}
+		}
+	}
+	if err := c.validate(); err != nil {
+		return withSource(err, source)
+	}
+	return nil
+}
+
+// withSource fills the "{path}:" every validation message starts with, so the reader sees where the bad value is.
+func withSource(err error, source string) error {
+	message := i18n.Wrap(err, "config.parse")
+	if message.Args == nil {
+		message.Args = map[string]string{}
+	}
+	message.Args["path"] = source
+	return message
 }
 
 // maxFileBytes is the largest config.yaml that is read; the commented template is under 2 KB.

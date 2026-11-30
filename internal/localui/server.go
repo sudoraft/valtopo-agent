@@ -123,22 +123,6 @@ func New(st *store.Store, eng *engine.Engine, server string, logs *logbuf.Buffer
 // ListenAndServe listens on the configured address until ctx is cancelled.
 // When the address is not a loopback address the UI is served over HTTPS only, and only to allowed client addresses.
 func (s *Server) ListenAndServe(ctx context.Context) error {
-	// VALTOPO_UI_LISTEN overrides host:port for this process only (a second agent during development, a different
-	// port in a container). The allowed list and the HTTPS rule below apply to it as well.
-	if override := os.Getenv("VALTOPO_UI_LISTEN"); override != "" {
-		host, port, err := net.SplitHostPort(override)
-		if err != nil {
-			return err
-		}
-		number, err := strconv.Atoi(port)
-		if err != nil || number < 1 || number > 65535 {
-			return errors.New("VALTOPO_UI_LISTEN: invalid port " + port)
-		}
-		s.Config.Host, s.Config.Port = strings.Trim(host, "[]"), number
-		if s.Config.Host == "" {
-			s.Config.Host = config.DefaultHost
-		}
-	}
 	address := s.Config.Address()
 	host, port := s.Config.Host, strconv.Itoa(s.Config.Port)
 	loopback := s.Config.Local()

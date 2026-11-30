@@ -73,7 +73,7 @@ func main() {
 	case "install":
 		err = install(ctx, args[1:])
 	case "run":
-		err = run()
+		err = run(args[1:])
 	case "connect":
 		err = connect(ctx, args[1:])
 	case "disconnect":
@@ -271,12 +271,18 @@ func newAdminPassword(ctx context.Context, st *store.Store) (string, error) {
 
 // run runs the agent: the collection/delivery loop and the local UI. The service manager or Docker calls it.
 // In Docker there is no install script: without an enrollment the agent enrolls with VALTOPO_TOKEN_ID and
-// VALTOPO_TOKEN_SECRET and prints the administrator password once.
-func run() error {
-	// A broken config.yaml stops the agent with a clear message instead of silently exposing (or hiding) the UI.
-	// The service manager restarts it, and "valtopo-agent config" shows what is wrong.
+// VALTOPO_TOKEN_SECRET and prints the administrator password once. The UI address can be given as flags
+// (--ui-host, --ui-port, --ui-allowed-ips) or VALTOPO_UI_* variables instead of config.yaml.
+func run(args []string) error {
+	flags := flag.NewFlagSet("run", flag.ContinueOnError)
+	ui := uiFlags(flags)
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	// A broken config.yaml (or UI flag) stops the agent with a clear message instead of silently exposing (or hiding)
+	// the UI. The service manager restarts it, and "valtopo-agent config" shows what is wrong.
 	_, _ = config.WriteDefault(paths.Config())
-	cfg, err := config.Load(paths.Config())
+	cfg, err := loadConfig(ui)
 	if err != nil {
 		return err
 	}
@@ -559,7 +565,7 @@ func status(ctx context.Context) error {
 	row(t("status.lastError"), lastError)
 	row(t("status.queue"), t("status.queueValue", "count", strconv.Itoa(s.QueueCount), "bytes", humanBytes(s.QueueBytes)))
 	row(t("status.pendingInventory"), yesNo(s.PendingInv))
-	if cfg, err := config.Load(paths.Config()); err == nil {
+	if cfg, err := loadConfig(nil); err == nil {
 		row(t("status.localUI"), uiURL(cfg.UI))
 	}
 	row(t("status.config"), paths.Config())
@@ -583,7 +589,7 @@ func status(ctx context.Context) error {
 // readable, and fails (exit code 1) when the file is invalid, so it can run before restarting the service.
 func showConfig() error {
 	path := paths.Config()
-	cfg, err := config.Load(path)
+	cfg, err := loadConfig(nil)
 	if err != nil {
 		return err
 	}
@@ -730,6 +736,51 @@ func uninstall(args []string) error {
 // up in the process list.
 type tokenParts struct {
 	id, secret *string
+}
+
+// uiParts are the local UI address settings given to "run" itself rather than in config.yaml. Docker users set them
+// with "-e VALTOPO_UI_HOST=…" or as flags after the image name ("… valtopo-agent:latest run --ui-port 3001").
+type uiParts struct{ host, port, allowedIPs string }
+
+// uiSource names the flags and environment variables in error messages.
+const uiSource = "--ui-host/--ui-port/--ui-allowed-ips, VALTOPO_UI_HOST/VALTOPO_UI_PORT/VALTOPO_UI_ALLOWED_IPS"
+
+// uiFlags registers the UI flags of "run"; the returned value is filled when the flags are parsed.
+func uiFlags(flags *flag.FlagSet) *uiParts {
+	ui := &uiParts{}
+	flags.StringVar(&ui.host, "ui-host", "", "local UI address: 127.0.0.1, 0.0.0.0, :: or an address of this machine (VALTOPO_UI_HOST)")
+	flags.StringVar(&ui.port, "ui-port", "", "local UI port (VALTOPO_UI_PORT)")
+	flags.StringVar(&ui.allowedIPs, "ui-allowed-ips", "", "comma-separated IPs or CIDR ranges allowed to open the UI from other machines (VALTOPO_UI_ALLOWED_IPS)")
+	return ui
+}
+
+// loadConfig reads config.yaml and puts the UI settings on top: flags first, then the environment, then the file.
+// VALTOPO_UI_LISTEN (host:port, used by "make run") is read as well; VALTOPO_UI_HOST and VALTOPO_UI_PORT win over its
+// two halves.
+// "status" and "config" pass no flags but still see the environment, so "docker exec … valtopo-agent config" shows
+// the address the container's "run" listens on.
+func loadConfig(ui *uiParts) (*config.Config, error) {
+	cfg, err := config.Load(paths.Config())
+	if err != nil {
+		return nil, err
+	}
+	if ui == nil {
+		ui = &uiParts{}
+	}
+	host, port := os.Getenv("VALTOPO_UI_HOST"), os.Getenv("VALTOPO_UI_PORT")
+	if listen := os.Getenv("VALTOPO_UI_LISTEN"); listen != "" {
+		listenHost, listenPort, err := net.SplitHostPort(listen)
+		if err != nil {
+			return nil, fmt.Errorf("VALTOPO_UI_LISTEN %q: %w", listen, err)
+		}
+		host, port = or(host, listenHost), or(port, listenPort)
+	}
+	host, port = or(ui.host, host), or(ui.port, port)
+	allowed := or(ui.allowedIPs, os.Getenv("VALTOPO_UI_ALLOWED_IPS"))
+	if host == "" && port == "" && allowed == "" {
+		return cfg, nil
+	}
+	return cfg, cfg.Override(host, port, allowed, uiSource)
 }
 
 // tokenFlags registers --token-id and --token-secret on a command. The environment is not their default value:

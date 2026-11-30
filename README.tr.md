@@ -80,6 +80,19 @@ okuyabilir. Konteynerler, başka kullanıcılara ait soketlerin süreç adları 
 ödünleşimler (ve root ile çalışan bir imajdan yükseltirken bir kerelik `chown`)
 [packaging/Dockerfile](packaging/Dockerfile) içinde anlatılır.
 
+Docker **Linux sunucular** içindir. macOS ve Windows'ta Docker Desktop konteynerleri bir Linux sanal makinesinde
+çalıştırır: ajan o sanal makineyi izler, arayüzü de sanal makinenin 127.0.0.1 adresinde kalır ve erişilemez — orada
+kurulum betiğini kullanın. `--network host` ile Docker port eşlemesi yapmaz (`docker ps` port göstermez); arayüz
+sunucunun `127.0.0.1:7878` adresinde dinler. Başka bir makineden açmak için arayüz ayarlarını `docker run`'a ekleyin
+(`config.yaml`'ın önüne geçerler):
+
+```sh
+  -e VALTOPO_UI_HOST=10.0.0.5 -e VALTOPO_UI_PORT=3001 -e VALTOPO_UI_ALLOWED_IPS=10.0.0.0/24,203.0.113.9
+```
+
+Loopback dışındaki her adres yalnızca HTTPS sunar (sertifika vermezseniz kendinden imzalı) ve yalnızca izinli
+adreslere. İmaj adından sonra flag da verilebilir: `… valtopo-agent:latest run --ui-host 10.0.0.5 --ui-port 3001`.
+
 Kurulum betikleri ([packaging/install.sh](packaging/install.sh), [packaging/install.ps1](packaging/install.ps1))
 arşivin SHA-256 sağlama toplamını ve **cosign imzasını** doğrular; biri tutmazsa durur. Ayrıcalıksız bir sistem
 kullanıcısı oluşturur, servisi kurup başlatır (token verildiyse bağlar) ve yerel arayüz şifresini **bir kez**
@@ -170,6 +183,10 @@ log:
   Dosyayı `valtopo-agent config` ile denetleyin, sonra servisi yeniden başlatın (`sudo systemctl restart valtopo-agent`,
   `sudo launchctl kickstart -k system/com.valtopo.agent`, `Restart-Service ValtopoAgent`, `docker restart valtopo-agent`).
 - Valtopo sunucu adresi bilerek bu dosyada yoktur: derleme sırasında sabitlenir.
+- `host`, `port` ve `allowed_ips`, `run` komutuna `--ui-host`, `--ui-port`, `--ui-allowed-ips` ya da
+  `VALTOPO_UI_HOST`, `VALTOPO_UI_PORT`, `VALTOPO_UI_ALLOWED_IPS` (virgülle ayrılmış) olarak da verilebilir. Flag ortam
+  değişkeninin, ortam değişkeni dosyanın önüne geçer; aynı denetimler uygulanır. Başka hiçbir şeyin dosya gerektirmediği
+  konteynerler için düşünülmüştür.
 
 ## Komut satırı
 
@@ -178,7 +195,8 @@ valtopo-agent [--lang <kod>] <komut>
 
 install [--token-id <id> --token-secret <secret>]
                         servisi kurar; tokenla birlikte Valtopo'ya da bağlanır
-run                     ön planda çalışır (servis bunu çalıştırır)
+run [--ui-host <adres>] [--ui-port <port>] [--ui-allowed-ips <liste>]
+                        ön planda çalışır (servis bunu çalıştırır)
 connect --token-id <id> --token-secret <secret>
                         Valtopo'ya bağlanır (bağlantı isteğe bağlıdır)
 disconnect              Valtopo bağlantısını keser; ajan bağımsız çalışmaya devam eder
