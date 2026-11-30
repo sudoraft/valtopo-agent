@@ -94,7 +94,8 @@ Loopback dışındaki her adres yalnızca HTTPS sunar (sertifika vermezseniz ken
 adreslere. İmaj adından sonra flag da verilebilir: `… valtopo-agent:latest run --ui-host 10.0.0.5 --ui-port 3001`.
 
 Kurulum betikleri ([packaging/install.sh](packaging/install.sh), [packaging/install.ps1](packaging/install.ps1))
-arşivin SHA-256 sağlama toplamını ve **cosign imzasını** doğrular; biri tutmazsa durur. Ayrıcalıksız bir sistem
+arşivin SHA-256 sağlama toplamını ve **cosign imzasını** doğrular; biri tutmazsa durur. cosign'ın önceden kurulu olması gerekmez: yoksa
+betik sabitlenmiş bir cosign sürümünü indirir (SHA-256'sını denetleyerek), doğrulamada kullanır ve siler. Ayrıcalıksız bir sistem
 kullanıcısı oluşturur, servisi kurup başlatır (token verildiyse bağlar) ve yerel arayüz şifresini **bir kez**
 yazdırır. Docker'da da `VALTOPO_TOKEN_ID` / `VALTOPO_TOKEN_SECRET` isteğe bağlıdır. Token yalnızca kayıt için
 kullanılır; ajan onu asla saklamaz (bunun yerine kendi anahtarını üretir).

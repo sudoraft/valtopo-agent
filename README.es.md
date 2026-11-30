@@ -99,7 +99,9 @@ las direcciones permitidas. También valen opciones, tras el nombre de la imagen
 `… valtopo-agent:latest run --ui-host 10.0.0.5 --ui-port 3001`.
 
 Los scripts de instalación ([packaging/install.sh](packaging/install.sh), [packaging/install.ps1](packaging/install.ps1))
-verifican la suma de comprobación SHA-256 y la **firma de cosign** del archivo y se detienen si alguna falla. Crean un
+verifican la suma de comprobación SHA-256 y la **firma de cosign** del archivo y se detienen si alguna falla. No hace falta tener cosign instalado: si
+falta, el script descarga una versión fijada de cosign (comprobada con su SHA-256), la usa para la verificación y la
+borra. Crean un
 usuario de sistema sin privilegios, instalan e inician el servicio (y lo conectan si se da un token) y después
 muestran la contraseña de la interfaz local **una sola vez**. Con Docker, `VALTOPO_TOKEN_ID` / `VALTOPO_TOKEN_SECRET`
 también son opcionales. El token solo se usa para el registro; el agente nunca lo guarda (en su lugar crea su propia

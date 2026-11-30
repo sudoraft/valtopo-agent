@@ -97,7 +97,9 @@ Jede Adresse außer Loopback liefert nur HTTPS (selbstsigniert, sofern Sie kein 
 erlaubten Adressen. Flags gehen auch, nach dem Imagenamen: `… valtopo-agent:latest run --ui-host 10.0.0.5 --ui-port 3001`.
 
 Die Installationsskripte ([packaging/install.sh](packaging/install.sh), [packaging/install.ps1](packaging/install.ps1))
-prüfen die SHA-256-Prüfsumme und die **cosign-Signatur** des Archivs und brechen ab, wenn eine davon nicht stimmt. Sie
+prüfen die SHA-256-Prüfsumme und die **cosign-Signatur** des Archivs und brechen ab, wenn eine davon nicht stimmt. cosign muss nicht vorab
+installiert sein: Fehlt es, lädt das Skript eine festgelegte cosign-Version herunter (gegen ihre SHA-256 geprüft), nutzt sie
+für die Prüfung und löscht sie wieder. Sie
 legen einen unprivilegierten Systembenutzer an, installieren und starten den Dienst (und verbinden ihn, wenn ein Token
 angegeben ist) und geben das Passwort der lokalen Oberfläche **einmal** aus. Auch bei Docker sind
 `VALTOPO_TOKEN_ID` / `VALTOPO_TOKEN_SECRET` optional. Das Token dient nur der Registrierung; der Agent speichert es
