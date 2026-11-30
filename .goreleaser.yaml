@@ -71,6 +71,13 @@ release:
     name: valtopo-agent
   draft: false
   prerelease: auto
+  # The install scripts are release assets too, so get.valtopo.com/agent.sh and /agent.ps1 can redirect to
+  # "releases/latest/download/agent.sh|agent.ps1".
+  extra_files:
+    - glob: ./packaging/install.sh
+      name_template: agent.sh
+    - glob: ./packaging/install.ps1
+      name_template: agent.ps1
 
 changelog:
   sort: asc
