@@ -24,6 +24,8 @@ env:
   # cosign 2.x on purpose: .goreleaser.yaml writes a detached signature and certificate (checksums.txt.sig/.pem),
   # which the install scripts download. cosign 3 signs only into a bundle ("sign-blob" without --bundle fails), so
   # moving to it means changing .goreleaser.yaml, both install scripts and the documentation together.
+  # The install scripts download this same version (with pinned SHA-256 values) when cosign is not installed: bump
+  # COSIGN_VERSION and the hashes in packaging/install.sh and packaging/install.ps1 together.
   COSIGN_VERSION: v2.6.5
 
 jobs:

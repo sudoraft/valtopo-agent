@@ -10,15 +10,16 @@
 # Running the script again upgrades the binary (the service is stopped for the copy) and keeps the enrollment, the
 # administrator password and the settings.
 #
-# Downloads the matching archive, verifies its SHA-256 checksum and cosign signature (and stops if that fails),
+# Downloads the matching archive, verifies its SHA-256 checksum and cosign signature (and stops if that fails; without
+# an installed cosign, a pinned cosign release is downloaded for the check and deleted afterwards),
 # installs the binary under "C:\Program Files\Valtopo\Agent" and runs "valtopo-agent install". The service runs as
 # the "NT SERVICE\ValtopoAgent" virtual account, not as an administrator. With a token (Token ID and Token Secret)
 # the agent also connects to Valtopo; the server accepts the token only from the IP addresses allowed on it in the
 # panel.
 #
 # Environment variables: VALTOPO_TOKEN_ID / VALTOPO_TOKEN_SECRET (instead of -TokenId / -TokenSecret),
-# VALTOPO_AGENT_VERSION (e.g. v1.0.0), VALTOPO_SKIP_SIGNATURE=1 (when cosign is missing; not
-# recommended), VALTOPO_LANG (en, tr, de, fr, es; defaults to the Windows display language).
+# VALTOPO_AGENT_VERSION (e.g. v1.0.0), VALTOPO_SKIP_SIGNATURE=1 (skips the signature check and the cosign download
+# when cosign is not installed, for hosts that cannot reach Sigstore; not recommended), VALTOPO_LANG (en, tr, de, fr, es; defaults to the Windows display language).
 param(
   [string]$TokenId = $(if ($env:VALTOPO_TOKEN_ID) { $env:VALTOPO_TOKEN_ID } else { "" }),
   [string]$TokenSecret = $(if ($env:VALTOPO_TOKEN_SECRET) { $env:VALTOPO_TOKEN_SECRET } else { "" }),
@@ -41,8 +42,9 @@ $messages = @{
   downloading     = @{ en = "Downloading: {0} ({1})"; tr = "İndiriliyor: {0} ({1})"; de = "Wird heruntergeladen: {0} ({1})"; fr = "Téléchargement : {0} ({1})"; es = "Descargando: {0} ({1})" }
   verifySignature = @{ en = "Verifying the signature (cosign)"; tr = "İmza doğrulanıyor (cosign)"; de = "Signatur wird geprüft (cosign)"; fr = "Vérification de la signature (cosign)"; es = "Verificando la firma (cosign)" }
   signatureFailed = @{ en = "Signature verification failed; installation stopped."; tr = "İmza doğrulanamadı; kurulum durduruldu."; de = "Signatur ungültig; Installation abgebrochen."; fr = "Signature invalide ; installation arrêtée."; es = "Firma no válida; instalación detenida." }
-  signatureSkipped = @{ en = "cosign not found; signature check skipped with VALTOPO_SKIP_SIGNATURE=1"; tr = "cosign bulunamadı; imza doğrulaması VALTOPO_SKIP_SIGNATURE=1 ile atlandı"; de = "cosign fehlt; Signaturprüfung mit VALTOPO_SKIP_SIGNATURE=1 übersprungen"; fr = "cosign absent ; vérification ignorée avec VALTOPO_SKIP_SIGNATURE=1"; es = "falta cosign; verificación omitida con VALTOPO_SKIP_SIGNATURE=1" }
-  needCosign      = @{ en = "cosign not found. Install it (winget install sigstore.cosign) or accept the risk with VALTOPO_SKIP_SIGNATURE=1"; tr = "cosign bulunamadı. Kurun (winget install sigstore.cosign) veya riski kabul ederek VALTOPO_SKIP_SIGNATURE=1 verin"; de = "cosign nicht gefunden. Installieren (winget install sigstore.cosign) oder auf eigenes Risiko VALTOPO_SKIP_SIGNATURE=1 setzen"; fr = "cosign introuvable. Installez-le (winget install sigstore.cosign) ou, à vos risques, définissez VALTOPO_SKIP_SIGNATURE=1"; es = "no se encontró cosign. Instálelo (winget install sigstore.cosign) o, asumiendo el riesgo, defina VALTOPO_SKIP_SIGNATURE=1" }
+  signatureSkipped = @{ en = "Signature check skipped with VALTOPO_SKIP_SIGNATURE=1; only SHA-256 is verified (not recommended)."; tr = "İmza doğrulaması VALTOPO_SKIP_SIGNATURE=1 ile atlandı; yalnızca SHA-256 denetleniyor (önerilmez)."; de = "Signaturprüfung mit VALTOPO_SKIP_SIGNATURE=1 übersprungen; nur SHA-256 wird geprüft (nicht empfohlen)."; fr = "Vérification de la signature ignorée avec VALTOPO_SKIP_SIGNATURE=1 ; seul le SHA-256 est vérifié (déconseillé)."; es = "Verificación de la firma omitida con VALTOPO_SKIP_SIGNATURE=1; solo se comprueba SHA-256 (no recomendado)." }
+  downloadCosign  = @{ en = "Downloading the signature verifier: cosign {0} (about 190 MB; not installed, deleted after the check)"; tr = "İmza doğrulayıcı indiriliyor: cosign {0} (yaklaşık 190 MB; sisteme kurulmaz, doğrulamadan sonra silinir)"; de = "Signaturprüfer wird heruntergeladen: cosign {0} (etwa 190 MB; wird nicht installiert und nach der Prüfung gelöscht)"; fr = "Téléchargement du vérificateur de signature : cosign {0} (environ 190 Mo ; non installé, supprimé après la vérification)"; es = "Descargando el verificador de firmas: cosign {0} (unos 190 MB; no se instala y se borra tras la verificación)" }
+  cosignChecksumFailed = @{ en = "SHA-256 of the downloaded cosign does not match; installation stopped."; tr = "İndirilen cosign'ın SHA-256'sı beklenenle uyuşmuyor; kurulum durduruldu."; de = "SHA-256 des heruntergeladenen cosign stimmt nicht; Installation abgebrochen."; fr = "SHA-256 du cosign téléchargé incorrect ; installation arrêtée."; es = "El SHA-256 del cosign descargado no coincide; instalación detenida." }
   verifyChecksum  = @{ en = "Verifying SHA-256"; tr = "SHA-256 doğrulanıyor"; de = "SHA-256 wird geprüft"; fr = "Vérification du SHA-256"; es = "Verificando SHA-256" }
   checksumMissing = @{ en = "{0} is not listed in checksums.txt"; tr = "checksums.txt içinde {0} yok"; de = "{0} fehlt in checksums.txt"; fr = "{0} absent de checksums.txt"; es = "{0} no está en checksums.txt" }
   checksumFailed  = @{ en = "SHA-256 mismatch; installation stopped."; tr = "SHA-256 uyuşmuyor; kurulum durduruldu."; de = "SHA-256 stimmt nicht; Installation abgebrochen."; fr = "SHA-256 incorrect ; installation arrêtée."; es = "SHA-256 no coincide; instalación detenida." }
@@ -101,6 +103,12 @@ if ($LASTEXITCODE -ne 0) { Remove-Item -Recurse -Force $work -ErrorAction Silent
 # Windows PowerShell 5.1 may default to TLS 1.0/1.1: add TLS 1.2 without dropping what is already enabled (TLS 1.3).
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $serviceName = "ValtopoAgent"
+# Without an installed cosign, this cosign release is fetched from Sigstore's GitHub releases and run only if its SHA-256
+# matches the pinned value (from that release's cosign_checksums.txt). It is the version the release workflow signs
+# with: bump it together with COSIGN_VERSION in .github/workflows/release.yml (and in install.sh). There is no
+# Windows ARM64 build; Windows 11 on ARM runs the x64 one.
+$cosignVersion = "v2.6.5"
+$cosignSha256 = "19ec346d0050f59ffad9694da97ef9704be34ec60ddc41c5f1d16d8619385825"
 $wasRunning = $false
 
 try {
@@ -109,16 +117,38 @@ try {
     Invoke-WebRequest -UseBasicParsing -Uri "$download/$file" -OutFile (Join-Path $work $file)
   }
 
-  Step verifySignature
-  if (Get-Command cosign -ErrorAction SilentlyContinue) {
-    & cosign verify-blob --certificate "$work\checksums.txt.pem" --signature "$work\checksums.txt.sig" `
-      --certificate-identity-regexp '^https://github.com/sudoraft/valtopo-agent/\.github/workflows/release\.yml@refs/tags/v' `
-      --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' "$work\checksums.txt" *> $null
-    if ($LASTEXITCODE -ne 0) { Fail signatureFailed }
+  $cosign = $null
+  $installed = Get-Command cosign -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($installed) {
+    $cosign = $installed.Source
   } elseif ($env:VALTOPO_SKIP_SIGNATURE -eq "1") {
     Write-Warning (Msg signatureSkipped)
   } else {
-    Fail needCosign
+    # No cosign on the host: fetch the pinned release into the work directory (removed below) and run it only if its
+    # SHA-256 matches. Nothing is installed on the system.
+    Step downloadCosign @($cosignVersion)
+    $cosign = Join-Path $work "cosign.exe"
+    Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/sigstore/cosign/releases/download/$cosignVersion/cosign-windows-amd64.exe" -OutFile $cosign
+    if ((Get-FileHash -Algorithm SHA256 $cosign).Hash.ToLower() -ne $cosignSha256) { Fail cosignChecksumFailed }
+  }
+  if ($cosign) {
+    Step verifySignature
+    # TUF_ROOT keeps Sigstore's trust root cache in the work directory instead of the administrator's profile.
+    $env:TUF_ROOT = Join-Path $work "sigstore"
+    # cosign's own message is shown on failure: it tells a bad signature from an unreachable Sigstore. cosign writes
+    # to stderr even on success ("Verified OK"); Windows PowerShell 5.1 turns redirected stderr lines into errors,
+    # which "Stop" would throw, so the preference is relaxed for this call and the exit code decides.
+    $ErrorActionPreference = "Continue"
+    $cosignOut = & $cosign verify-blob --certificate "$work\checksums.txt.pem" --signature "$work\checksums.txt.sig" `
+      --certificate-identity-regexp '^https://github.com/sudoraft/valtopo-agent/\.github/workflows/release\.yml@refs/tags/v' `
+      --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' "$work\checksums.txt" 2>&1
+    $cosignExit = $LASTEXITCODE
+    $ErrorActionPreference = "Stop"
+    Remove-Item Env:TUF_ROOT -ErrorAction SilentlyContinue
+    if ($cosignExit -ne 0) {
+      $cosignOut | Select-Object -Last 3 | ForEach-Object { Write-Host "$_" -ForegroundColor Red }
+      Fail signatureFailed
+    }
   }
 
   Step verifyChecksum
@@ -161,5 +191,6 @@ try {
   }
   Remove-Item Env:VALTOPO_TOKEN_ID -ErrorAction SilentlyContinue
   Remove-Item Env:VALTOPO_TOKEN_SECRET -ErrorAction SilentlyContinue
+  Remove-Item Env:TUF_ROOT -ErrorAction SilentlyContinue
   Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 }

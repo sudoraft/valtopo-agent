@@ -15,7 +15,8 @@
 #
 # What it does (every step is printed):
 #   1. Detects the operating system and architecture and downloads the matching archive from GitHub releases.
-#   2. Verifies the SHA-256 checksum and the cosign signature. If verification fails, installation stops.
+#   2. Verifies the SHA-256 checksum and the cosign signature. If verification fails, installation stops. When cosign
+#      is not installed, a pinned cosign release is downloaded for the check and deleted afterwards.
 #   3. Creates an unprivileged system user (Linux: valtopo-agent, macOS: _valtopo).
 #   4. Runs "valtopo-agent install": administrator password, service installation and start, and the connection to
 #      Valtopo when a token (Token ID and Token Secret) is given. The connection is optional; it can be made or
@@ -25,7 +26,8 @@
 #   VALTOPO_TOKEN_ID        Token ID (vt_id_…), instead of --token-id
 #   VALTOPO_TOKEN_SECRET    Token Secret (vt_sec_…), instead of the prompt or --token-secret
 #   VALTOPO_AGENT_VERSION   version to install (e.g. v1.0.0); latest by default
-#   VALTOPO_SKIP_SIGNATURE  "1" skips the signature check when cosign is missing (SHA-256 is still verified; not recommended)
+#   VALTOPO_SKIP_SIGNATURE  "1" skips the signature check (and the cosign download) when cosign is not installed;
+#                           SHA-256 is still verified. Meant for hosts that cannot reach Sigstore; not recommended
 #   VALTOPO_LANG            output language (en, tr, de, fr, es); defaults to the system locale
 set -eu
 
@@ -36,6 +38,31 @@ TOKEN_SECRET="${VALTOPO_TOKEN_SECRET:-}"
 # Release signatures must come from this repository's release workflow (cosign keyless, GitHub OIDC).
 IDENTITY_REGEXP='^https://github.com/sudoraft/valtopo-agent/\.github/workflows/release\.yml@refs/tags/v'
 ISSUER='https://token.actions.githubusercontent.com'
+# Without an installed cosign, the script fetches this cosign release from Sigstore's GitHub releases and runs it only
+# if its SHA-256 matches the value pinned in cosign_sha256 (taken from that release's cosign_checksums.txt). It is the
+# version the release workflow signs with: bump it together with COSIGN_VERSION in .github/workflows/release.yml.
+COSIGN_VERSION="v2.6.5"
+
+# cosign_sha256 prints the pinned SHA-256 of the cosign binary for "<os>-<arch>"; it fails for other platforms.
+cosign_sha256() {
+  case "$1" in
+    linux-amd64) printf '%s' c3b4f5410e608af03a5eb0aaac84a4313d8da131248e08ff1759ac70c79d1644 ;;
+    linux-arm64) printf '%s' 426193b4c5da4d4d643e822f48fe0cc8a476ca1782a272704831f5a0cef716d7 ;;
+    linux-arm) printf '%s' 5eeda8f80117783b03dcbaa7f74d0aeb52bd42218fa509274a0bf4c030802331 ;;
+    darwin-amd64) printf '%s' 0f8a1a70c81de9740a2b62e91307ff396ce54e7dd80568d42411bb2d9d44269c ;;
+    darwin-arm64) printf '%s' 4d41cc18f0563907c0c785b51db76e1d1af10db4422b605ba876b1758e1771ab ;;
+    *) return 1 ;;
+  esac
+}
+
+# sha256_of prints the SHA-256 of a file (sha256sum on Linux, shasum on macOS).
+sha256_of() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  else
+    shasum -a 256 "$1" | awk '{print $1}'
+  fi
+}
 
 # Output language: VALTOPO_LANG, then the POSIX locale ("tr_TR.UTF-8" → "tr"), English otherwise. The agent binary
 # picks the same language for its own output.
@@ -77,13 +104,20 @@ msg() {
     *:verifySignature) text="Verifying the signature (cosign)" ;;
     tr:signatureFailed) text="imza doğrulanamadı; kurulum durduruldu" ;; de:signatureFailed) text="Signatur ungültig; Installation abgebrochen" ;; fr:signatureFailed) text="signature invalide ; installation arrêtée" ;; es:signatureFailed) text="firma no válida; instalación detenida" ;;
     *:signatureFailed) text="signature verification failed; installation stopped" ;;
-    tr:signatureSkipped) text="cosign bulunamadı; imza doğrulaması VALTOPO_SKIP_SIGNATURE=1 ile atlandı" ;; de:signatureSkipped) text="cosign fehlt; Signaturprüfung mit VALTOPO_SKIP_SIGNATURE=1 übersprungen" ;; fr:signatureSkipped) text="cosign absent ; vérification ignorée avec VALTOPO_SKIP_SIGNATURE=1" ;; es:signatureSkipped) text="falta cosign; verificación omitida con VALTOPO_SKIP_SIGNATURE=1" ;;
-    *:signatureSkipped) text="cosign not found; signature check skipped with VALTOPO_SKIP_SIGNATURE=1" ;;
-    tr:needCosign) text="cosign bulunamadı. Kurun (https://docs.sigstore.dev/cosign/system_config/installation/) veya riski kabul ederek VALTOPO_SKIP_SIGNATURE=1 verin" ;;
-    de:needCosign) text="cosign nicht gefunden. Installieren (https://docs.sigstore.dev/cosign/system_config/installation/) oder auf eigenes Risiko VALTOPO_SKIP_SIGNATURE=1 setzen" ;;
-    fr:needCosign) text="cosign introuvable. Installez-le (https://docs.sigstore.dev/cosign/system_config/installation/) ou, à vos risques, définissez VALTOPO_SKIP_SIGNATURE=1" ;;
-    es:needCosign) text="no se encontró cosign. Instálelo (https://docs.sigstore.dev/cosign/system_config/installation/) o, asumiendo el riesgo, defina VALTOPO_SKIP_SIGNATURE=1" ;;
-    *:needCosign) text="cosign not found. Install it (https://docs.sigstore.dev/cosign/system_config/installation/) or accept the risk with VALTOPO_SKIP_SIGNATURE=1" ;;
+    tr:signatureSkipped) text="imza doğrulaması VALTOPO_SKIP_SIGNATURE=1 ile atlandı; yalnızca SHA-256 denetleniyor (önerilmez)" ;; de:signatureSkipped) text="Signaturprüfung mit VALTOPO_SKIP_SIGNATURE=1 übersprungen; nur SHA-256 wird geprüft (nicht empfohlen)" ;; fr:signatureSkipped) text="vérification de la signature ignorée avec VALTOPO_SKIP_SIGNATURE=1 ; seul le SHA-256 est vérifié (déconseillé)" ;; es:signatureSkipped) text="verificación de la firma omitida con VALTOPO_SKIP_SIGNATURE=1; solo se comprueba SHA-256 (no recomendado)" ;;
+    *:signatureSkipped) text="signature check skipped with VALTOPO_SKIP_SIGNATURE=1; only SHA-256 is verified (not recommended)" ;;
+    tr:downloadCosign) text="İmza doğrulayıcı indiriliyor: cosign %s (yaklaşık 140 MB; sisteme kurulmaz, doğrulamadan sonra silinir)" ;;
+    de:downloadCosign) text="Signaturprüfer wird heruntergeladen: cosign %s (etwa 140 MB; wird nicht installiert und nach der Prüfung gelöscht)" ;;
+    fr:downloadCosign) text="Téléchargement du vérificateur de signature : cosign %s (environ 140 Mo ; non installé, supprimé après la vérification)" ;;
+    es:downloadCosign) text="Descargando el verificador de firmas: cosign %s (unos 140 MB; no se instala y se borra tras la verificación)" ;;
+    *:downloadCosign) text="Downloading the signature verifier: cosign %s (about 140 MB; not installed, deleted after the check)" ;;
+    tr:cosignChecksumFailed) text="indirilen cosign'ın SHA-256'sı beklenenle uyuşmuyor; kurulum durduruldu" ;; de:cosignChecksumFailed) text="SHA-256 des heruntergeladenen cosign stimmt nicht; Installation abgebrochen" ;; fr:cosignChecksumFailed) text="SHA-256 du cosign téléchargé incorrect ; installation arrêtée" ;; es:cosignChecksumFailed) text="el SHA-256 del cosign descargado no coincide; instalación detenida" ;;
+    *:cosignChecksumFailed) text="SHA-256 of the downloaded cosign does not match; installation stopped" ;;
+    tr:needCosign) text="bu platform için indirilebilir cosign yok; imzayı doğrulamak için cosign'ı kurun (https://docs.sigstore.dev/cosign/system_config/installation/) ve betiği yeniden çalıştırın ya da riski kabul ederek VALTOPO_SKIP_SIGNATURE=1 verin" ;;
+    de:needCosign) text="für diese Plattform gibt es kein herunterladbares cosign; installieren Sie cosign (https://docs.sigstore.dev/cosign/system_config/installation/) und starten Sie das Skript erneut, oder setzen Sie auf eigenes Risiko VALTOPO_SKIP_SIGNATURE=1" ;;
+    fr:needCosign) text="aucun cosign téléchargeable pour cette plateforme ; installez cosign (https://docs.sigstore.dev/cosign/system_config/installation/) puis relancez le script, ou, à vos risques, définissez VALTOPO_SKIP_SIGNATURE=1" ;;
+    es:needCosign) text="no hay un cosign descargable para esta plataforma; instale cosign (https://docs.sigstore.dev/cosign/system_config/installation/) y vuelva a ejecutar el script o, asumiendo el riesgo, defina VALTOPO_SKIP_SIGNATURE=1" ;;
+    *:needCosign) text="no downloadable cosign for this platform; install cosign (https://docs.sigstore.dev/cosign/system_config/installation/) and run the script again, or accept the risk with VALTOPO_SKIP_SIGNATURE=1" ;;
     tr:verifyChecksum) text="SHA-256 doğrulanıyor" ;; de:verifyChecksum) text="SHA-256 wird geprüft" ;; fr:verifyChecksum) text="Vérification du SHA-256" ;; es:verifyChecksum) text="Verificando SHA-256" ;;
     *:verifyChecksum) text="Verifying SHA-256" ;;
     tr:checksumMissing) text="checksums.txt içinde %s yok" ;; de:checksumMissing) text="%s fehlt in checksums.txt" ;; fr:checksumMissing) text="%s absent de checksums.txt" ;; es:checksumMissing) text="%s no está en checksums.txt" ;;
@@ -178,27 +212,41 @@ for file in "$ARCHIVE" checksums.txt checksums.txt.sig checksums.txt.pem; do
   curl -fsSL --proto '=https' --proto-redir '=https' --tlsv1.2 -o "$WORK/$file" "$DOWNLOAD/$file" || fail downloadFailed "$file"
 done
 
-step verifySignature
+COSIGN=""
 if command -v cosign >/dev/null 2>&1; then
-  cosign verify-blob \
-    --certificate "$WORK/checksums.txt.pem" --signature "$WORK/checksums.txt.sig" \
-    --certificate-identity-regexp "$IDENTITY_REGEXP" --certificate-oidc-issuer "$ISSUER" \
-    "$WORK/checksums.txt" >/dev/null 2>&1 || fail signatureFailed
+  COSIGN="cosign"
 elif [ "${VALTOPO_SKIP_SIGNATURE:-}" = "1" ]; then
   printf '! %s\n' "$(msg signatureSkipped)" >&2
 else
-  fail needCosign
+  # No cosign on the host: fetch the pinned release into the work directory (removed on exit) and run it only if its
+  # SHA-256 matches. Nothing is installed on the system.
+  case "$ARCH" in armv7) COSIGN_ARCH="arm" ;; *) COSIGN_ARCH="$ARCH" ;; esac
+  COSIGN_EXPECTED="$(cosign_sha256 "$OS-$COSIGN_ARCH")" || fail needCosign
+  step downloadCosign "$COSIGN_VERSION"
+  curl -fsSL --proto '=https' --proto-redir '=https' --tlsv1.2 -o "$WORK/cosign" \
+    "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-$OS-$COSIGN_ARCH" \
+    || fail downloadFailed "cosign-$OS-$COSIGN_ARCH"
+  [ "$(sha256_of "$WORK/cosign")" = "$COSIGN_EXPECTED" ] || fail cosignChecksumFailed
+  chmod 0700 "$WORK/cosign"
+  COSIGN="$WORK/cosign"
+fi
+if [ -n "$COSIGN" ]; then
+  step verifySignature
+  # TUF_ROOT keeps Sigstore's trust root cache in the work directory instead of the (possibly sudo-inherited) home.
+  # cosign's own message is shown on failure: it tells a bad signature from an unreachable Sigstore.
+  if ! COSIGN_OUT="$(TUF_ROOT="$WORK/sigstore" "$COSIGN" verify-blob \
+    --certificate "$WORK/checksums.txt.pem" --signature "$WORK/checksums.txt.sig" \
+    --certificate-identity-regexp "$IDENTITY_REGEXP" --certificate-oidc-issuer "$ISSUER" \
+    "$WORK/checksums.txt" 2>&1)"; then
+    printf '%s\n' "$COSIGN_OUT" | tail -n 3 >&2
+    fail signatureFailed
+  fi
 fi
 
 step verifyChecksum
 EXPECTED="$(grep " $ARCHIVE\$" "$WORK/checksums.txt" | awk '{print $1}')"
 [ -n "$EXPECTED" ] || fail checksumMissing "$ARCHIVE"
-if command -v sha256sum >/dev/null 2>&1; then
-  ACTUAL="$(sha256sum "$WORK/$ARCHIVE" | awk '{print $1}')"
-else
-  ACTUAL="$(shasum -a 256 "$WORK/$ARCHIVE" | awk '{print $1}')"
-fi
-[ "$EXPECTED" = "$ACTUAL" ] || fail checksumFailed
+[ "$EXPECTED" = "$(sha256_of "$WORK/$ARCHIVE")" ] || fail checksumFailed
 
 step installBinary /usr/local/bin/valtopo-agent
 tar -xzf "$WORK/$ARCHIVE" -C "$WORK" valtopo-agent
