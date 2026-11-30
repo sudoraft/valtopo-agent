@@ -77,6 +77,18 @@ The Docker image mounts the host root read-only because the disk collector measu
 names of other users' sockets and SMART need extra rights in Docker; the trade-offs (and the one-time `chown` when
 upgrading from an image that ran as root) are listed in [packaging/Dockerfile](packaging/Dockerfile).
 
+Docker is for **Linux hosts**. On macOS and Windows, Docker Desktop runs containers in a Linux VM: the agent would
+monitor that VM, and its UI would listen on the VM's 127.0.0.1, out of reach — use the install script there. With
+`--network host` Docker maps no ports (`docker ps` shows none); the UI listens on the host's `127.0.0.1:7878`. To
+open it from another machine, add the UI settings to `docker run` (they win over `config.yaml`):
+
+```sh
+  -e VALTOPO_UI_HOST=10.0.0.5 -e VALTOPO_UI_PORT=3001 -e VALTOPO_UI_ALLOWED_IPS=10.0.0.0/24,203.0.113.9
+```
+
+Any address other than loopback serves HTTPS only (self-signed unless you set a certificate), and only to the allowed
+addresses. Flags work too, after the image name: `… valtopo-agent:latest run --ui-host 10.0.0.5 --ui-port 3001`.
+
 The install scripts ([packaging/install.sh](packaging/install.sh), [packaging/install.ps1](packaging/install.ps1))
 verify the archive's SHA-256 checksum and **cosign signature** and stop if either fails. They create an
 unprivileged system user, install and start the service (and connect it when a token is given), then print the local
@@ -167,6 +179,9 @@ log:
   with `valtopo-agent config`, then restart the service (`sudo systemctl restart valtopo-agent`,
   `sudo launchctl kickstart -k system/com.valtopo.agent`, `Restart-Service ValtopoAgent`, `docker restart valtopo-agent`).
 - The Valtopo server address is not in this file on purpose: it is fixed at build time.
+- `host`, `port` and `allowed_ips` can also be given to `run` as `--ui-host`, `--ui-port`, `--ui-allowed-ips` or
+  `VALTOPO_UI_HOST`, `VALTOPO_UI_PORT`, `VALTOPO_UI_ALLOWED_IPS` (comma-separated). Flags win over the environment,
+  the environment over the file; the same checks apply. Meant for containers, where nothing else needs a file.
 
 ## Command line
 
@@ -175,7 +190,8 @@ valtopo-agent [--lang <code>] <command>
 
 install [--token-id <id> --token-secret <secret>]
                         install the service; with a token it also connects to Valtopo
-run                     run in the foreground (the service runs this)
+run [--ui-host <address>] [--ui-port <port>] [--ui-allowed-ips <list>]
+                        run in the foreground (the service runs this)
 connect --token-id <id> --token-secret <secret>
                         connect to Valtopo (the connection is optional)
 disconnect              disconnect from Valtopo; the agent keeps running standalone

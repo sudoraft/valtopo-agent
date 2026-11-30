@@ -85,6 +85,20 @@ d'autres utilisateurs et SMART nécessitent des droits supplémentaires dans Doc
 unique lors d'une mise à jour depuis une image qui tournait en root) sont décrits dans
 [packaging/Dockerfile](packaging/Dockerfile).
 
+Docker est destiné aux **hôtes Linux**. Sous macOS et Windows, Docker Desktop exécute les conteneurs dans une VM
+Linux : l'agent surveillerait cette VM, et son interface écouterait sur le 127.0.0.1 de la VM, inaccessible —
+utilisez-y le script d'installation. Avec `--network host`, Docker ne publie aucun port (`docker ps` n'en affiche
+aucun) ; l'interface écoute sur `127.0.0.1:7878` de l'hôte. Pour l'ouvrir depuis une autre machine, ajoutez les
+réglages de l'interface à `docker run` (ils priment sur `config.yaml`) :
+
+```sh
+  -e VALTOPO_UI_HOST=10.0.0.5 -e VALTOPO_UI_PORT=3001 -e VALTOPO_UI_ALLOWED_IPS=10.0.0.0/24,203.0.113.9
+```
+
+Toute adresse autre que loopback est servie en HTTPS uniquement (autosigné si vous ne fournissez pas de certificat),
+et seulement aux adresses autorisées. Les options marchent aussi, après le nom de l'image :
+`… valtopo-agent:latest run --ui-host 10.0.0.5 --ui-port 3001`.
+
 Les scripts d'installation ([packaging/install.sh](packaging/install.sh), [packaging/install.ps1](packaging/install.ps1))
 vérifient la somme de contrôle SHA-256 et la **signature cosign** de l'archive et s'arrêtent si l'une échoue. Ils
 créent un utilisateur système non privilégié, installent et démarrent le service (et le connectent si un jeton est
@@ -179,6 +193,10 @@ log:
   (`sudo systemctl restart valtopo-agent`, `sudo launchctl kickstart -k system/com.valtopo.agent`,
   `Restart-Service ValtopoAgent`, `docker restart valtopo-agent`).
 - L'adresse du serveur Valtopo n'est volontairement pas dans ce fichier : elle est fixée à la compilation.
+- `host`, `port` et `allowed_ips` peuvent aussi être passés à `run` avec `--ui-host`, `--ui-port`, `--ui-allowed-ips`
+  ou `VALTOPO_UI_HOST`, `VALTOPO_UI_PORT`, `VALTOPO_UI_ALLOWED_IPS` (séparés par des virgules). Les options priment sur
+  l'environnement, l'environnement sur le fichier ; les mêmes contrôles s'appliquent. Prévu pour les conteneurs, qui
+  n'ont sinon besoin d'aucun fichier.
 
 ## Ligne de commande
 
@@ -187,7 +205,8 @@ valtopo-agent [--lang <code>] <commande>
 
 install [--token-id <id> --token-secret <secret>]
                         installe le service ; avec un jeton, le connecte aussi à Valtopo
-run                     s'exécute au premier plan (c'est ce que lance le service)
+run [--ui-host <adresse>] [--ui-port <port>] [--ui-allowed-ips <liste>]
+                        s'exécute au premier plan (c'est ce que lance le service)
 connect --token-id <id> --token-secret <secret>
                         se connecte à Valtopo (la connexion est facultative)
 disconnect              se déconnecte de Valtopo ; l'agent continue en mode autonome

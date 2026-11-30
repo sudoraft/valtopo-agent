@@ -143,3 +143,35 @@ func TestRefusesOddFiles(t *testing.T) {
 		}
 	}
 }
+
+// TestOverride checks that values given to the process replace the file's UI address and are checked like the file.
+func TestOverride(t *testing.T) {
+	cfg, err := Load(write(t, "ui:\n  port: 9000\n  allowed_ips: [192.168.1.20]\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cfg.Override("10.77.0.1", "3001", " 10.77.0.0/24, 203.0.113.9 ,", "flags"); err != nil {
+		t.Fatal(err)
+	}
+	if cfg.UI.Address() != "10.77.0.1:3001" || cfg.UI.Local() || len(cfg.UI.AllowedIPs) != 2 {
+		t.Fatalf("unexpected config: %+v", cfg.UI)
+	}
+	if !cfg.UI.Allows(netip.MustParseAddr("10.77.0.5")) || cfg.UI.Allows(netip.MustParseAddr("192.168.1.20")) {
+		t.Fatal("the given list must replace the file's list")
+	}
+
+	// Empty values keep the file's settings.
+	cfg, _ = Load(write(t, "ui:\n  port: 9000\n"))
+	if err := cfg.Override("", "", "", "flags"); err != nil || cfg.UI.Address() != "127.0.0.1:9000" {
+		t.Fatalf("empty values changed the config: %v %s", err, cfg.UI.Address())
+	}
+
+	for _, bad := range [][3]string{{"example.com", "", ""}, {"", "http", ""}, {"", "70000", ""}, {"", "", "10.0.0.0/33"}} {
+		cfg := Default()
+		err := cfg.Override(bad[0], bad[1], bad[2], "VALTOPO_UI_*")
+		var message *i18n.Message
+		if !errors.As(err, &message) || message.Args["path"] != "VALTOPO_UI_*" {
+			t.Fatalf("%v must fail with the source named: %v", bad, err)
+		}
+	}
+}

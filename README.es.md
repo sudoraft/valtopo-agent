@@ -84,6 +84,20 @@ usuario sin privilegios del host. Los contenedores, los nombres de los procesos 
 SMART necesitan permisos adicionales en Docker; las ventajas y desventajas (y el `chown` único al actualizar desde una
 imagen que se ejecutaba como root) se describen en [packaging/Dockerfile](packaging/Dockerfile).
 
+Docker es para **hosts Linux**. En macOS y Windows, Docker Desktop ejecuta los contenedores en una VM Linux: el agente
+supervisaría esa VM y su interfaz escucharía en el 127.0.0.1 de la VM, inalcanzable; allí use el script de
+instalación. Con `--network host` Docker no publica puertos (`docker ps` no muestra ninguno); la interfaz escucha en
+`127.0.0.1:7878` del host. Para abrirla desde otra máquina, añada a `docker run` los ajustes de la interfaz (tienen
+prioridad sobre `config.yaml`):
+
+```sh
+  -e VALTOPO_UI_HOST=10.0.0.5 -e VALTOPO_UI_PORT=3001 -e VALTOPO_UI_ALLOWED_IPS=10.0.0.0/24,203.0.113.9
+```
+
+Cualquier dirección que no sea loopback se sirve solo por HTTPS (autofirmado si no indica un certificado) y solo a
+las direcciones permitidas. También valen opciones, tras el nombre de la imagen:
+`… valtopo-agent:latest run --ui-host 10.0.0.5 --ui-port 3001`.
+
 Los scripts de instalación ([packaging/install.sh](packaging/install.sh), [packaging/install.ps1](packaging/install.ps1))
 verifican la suma de comprobación SHA-256 y la **firma de cosign** del archivo y se detienen si alguna falla. Crean un
 usuario de sistema sin privilegios, instalan e inician el servicio (y lo conectan si se da un token) y después
@@ -177,6 +191,10 @@ log:
   (`sudo systemctl restart valtopo-agent`, `sudo launchctl kickstart -k system/com.valtopo.agent`,
   `Restart-Service ValtopoAgent`, `docker restart valtopo-agent`).
 - La dirección del servidor de Valtopo no está en este archivo a propósito: se fija al compilar.
+- `host`, `port` y `allowed_ips` también se pueden pasar a `run` con `--ui-host`, `--ui-port`, `--ui-allowed-ips` o
+  `VALTOPO_UI_HOST`, `VALTOPO_UI_PORT`, `VALTOPO_UI_ALLOWED_IPS` (separados por comas). Las opciones tienen prioridad
+  sobre el entorno y el entorno sobre el archivo; se aplican las mismas comprobaciones. Pensado para contenedores, que
+  así no necesitan ningún archivo.
 
 ## Línea de comandos
 
@@ -185,7 +203,8 @@ valtopo-agent [--lang <código>] <comando>
 
 install [--token-id <id> --token-secret <secret>]
                         instala el servicio; con un token también lo conecta a Valtopo
-run                     se ejecuta en primer plano (es lo que ejecuta el servicio)
+run [--ui-host <dirección>] [--ui-port <puerto>] [--ui-allowed-ips <lista>]
+                        se ejecuta en primer plano (es lo que ejecuta el servicio)
 connect --token-id <id> --token-secret <secret>
                         se conecta a Valtopo (la conexión es opcional)
 disconnect              se desconecta de Valtopo; el agente sigue funcionando de forma independiente

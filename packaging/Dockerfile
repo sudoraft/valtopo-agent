@@ -41,8 +41,13 @@
 # Upgrading from an image that ran as root: the files in the volume belong to root, so hand them over once:
 #   docker run --rm -v valtopo-agent:/data alpine chown -R 10001:10001 /data
 #
-# The local UI settings (address, port, allowed IPs) live in /var/lib/valtopo-agent/config.yaml inside the volume; to
-# keep your own file outside it: -v ./config.yaml:/etc/valtopo-agent/config.yaml:ro -e VALTOPO_CONFIG=/etc/valtopo-agent/config.yaml
+# Docker is for Linux hosts: Docker Desktop (macOS, Windows) runs the container in a VM, so the agent would monitor the
+# VM and its UI would listen on the VM's loopback. With --network host Docker maps no ports; the UI is on the host's
+# 127.0.0.1:7878. To open it from other machines, give the UI address as environment variables (or as flags after
+# "run"), which win over config.yaml; any address other than loopback serves HTTPS only, to the allowed IPs only:
+#   -e VALTOPO_UI_HOST=10.0.0.5 -e VALTOPO_UI_PORT=3001 -e VALTOPO_UI_ALLOWED_IPS=10.0.0.0/24,203.0.113.9
+# The other local UI settings live in /var/lib/valtopo-agent/config.yaml inside the volume; to keep your own file
+# outside it: -v ./config.yaml:/etc/valtopo-agent/config.yaml:ro -e VALTOPO_CONFIG=/etc/valtopo-agent/config.yaml
 # The web UI (ui/) is already built into internal/localui/dist, so no Node toolchain is needed here.
 
 # Base images are pinned by digest (the multi-platform index of the tag named before the "@"), so a moved or replaced

@@ -44,3 +44,38 @@ func TestCleanDropsEscapes(t *testing.T) {
 		t.Fatalf("unexpected text: %q", got)
 	}
 }
+
+// TestUISettings checks the order of the local UI settings: flags, then the environment, then config.yaml.
+func TestUISettings(t *testing.T) {
+	t.Setenv("VALTOPO_DATA_DIR", t.TempDir())
+	t.Setenv("VALTOPO_CONFIG", "")
+	for _, name := range []string{"VALTOPO_UI_HOST", "VALTOPO_UI_PORT", "VALTOPO_UI_ALLOWED_IPS", "VALTOPO_UI_LISTEN"} {
+		t.Setenv(name, "")
+	}
+	cfg, err := loadConfig(nil)
+	if err != nil || cfg.UI.Address() != "127.0.0.1:7878" {
+		t.Fatalf("defaults expected: %v", err)
+	}
+
+	t.Setenv("VALTOPO_UI_LISTEN", "127.0.0.1:7879")
+	t.Setenv("VALTOPO_UI_HOST", "0.0.0.0")
+	t.Setenv("VALTOPO_UI_ALLOWED_IPS", "10.77.0.0/24")
+	if cfg, err = loadConfig(nil); err != nil || cfg.UI.Address() != "0.0.0.0:7879" || len(cfg.UI.AllowedIPs) != 1 {
+		t.Fatalf("the environment must apply: %v %+v", err, cfg)
+	}
+
+	flags := flag.NewFlagSet("run", flag.ContinueOnError)
+	ui := uiFlags(flags)
+	if err := flags.Parse([]string{"--ui-port", "3001", "--ui-allowed-ips=203.0.113.9"}); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err = loadConfig(ui)
+	if err != nil || cfg.UI.Address() != "0.0.0.0:3001" || cfg.UI.AllowedIPs[0] != "203.0.113.9" {
+		t.Fatalf("a flag must win over the environment: %v %+v", err, cfg)
+	}
+
+	t.Setenv("VALTOPO_UI_PORT", "not-a-port")
+	if _, err := loadConfig(nil); err == nil {
+		t.Fatal("an invalid port in the environment must stop the agent")
+	}
+}

@@ -83,6 +83,19 @@ unprivilegierte Host-Benutzer lesen kann. Container, Prozessnamen von Sockets an
 Docker zusätzliche Rechte; die Abwägungen (und das einmalige `chown` beim Upgrade von einem Image, das als root lief)
 stehen in [packaging/Dockerfile](packaging/Dockerfile).
 
+Docker ist für **Linux-Hosts** gedacht. Unter macOS und Windows führt Docker Desktop Container in einer Linux-VM aus:
+Der Agent würde diese VM überwachen, und seine Oberfläche lauschte auf 127.0.0.1 der VM, unerreichbar — nutzen Sie
+dort das Installationsskript. Mit `--network host` bildet Docker keine Ports ab (`docker ps` zeigt keine); die
+Oberfläche lauscht auf `127.0.0.1:7878` des Hosts. Um sie von einem anderen Rechner zu öffnen, ergänzen Sie
+`docker run` um die UI-Einstellungen (sie haben Vorrang vor `config.yaml`):
+
+```sh
+  -e VALTOPO_UI_HOST=10.0.0.5 -e VALTOPO_UI_PORT=3001 -e VALTOPO_UI_ALLOWED_IPS=10.0.0.0/24,203.0.113.9
+```
+
+Jede Adresse außer Loopback liefert nur HTTPS (selbstsigniert, sofern Sie kein Zertifikat angeben) und nur an die
+erlaubten Adressen. Flags gehen auch, nach dem Imagenamen: `… valtopo-agent:latest run --ui-host 10.0.0.5 --ui-port 3001`.
+
 Die Installationsskripte ([packaging/install.sh](packaging/install.sh), [packaging/install.ps1](packaging/install.ps1))
 prüfen die SHA-256-Prüfsumme und die **cosign-Signatur** des Archivs und brechen ab, wenn eine davon nicht stimmt. Sie
 legen einen unprivilegierten Systembenutzer an, installieren und starten den Dienst (und verbinden ihn, wenn ein Token
@@ -177,6 +190,10 @@ log:
   (`sudo systemctl restart valtopo-agent`, `sudo launchctl kickstart -k system/com.valtopo.agent`,
   `Restart-Service ValtopoAgent`, `docker restart valtopo-agent`).
 - Die Adresse des Valtopo-Servers steht bewusst nicht in dieser Datei: Sie wird beim Build festgelegt.
+- `host`, `port` und `allowed_ips` lassen sich `run` auch als `--ui-host`, `--ui-port`, `--ui-allowed-ips` oder
+  `VALTOPO_UI_HOST`, `VALTOPO_UI_PORT`, `VALTOPO_UI_ALLOWED_IPS` (kommagetrennt) übergeben. Flags haben Vorrang vor der
+  Umgebung, die Umgebung vor der Datei; es gelten dieselben Prüfungen. Gedacht für Container, die sonst keine Datei
+  brauchen.
 
 ## Kommandozeile
 
@@ -185,7 +202,8 @@ valtopo-agent [--lang <code>] <befehl>
 
 install [--token-id <id> --token-secret <secret>]
                         Dienst installieren; mit Token auch mit Valtopo verbinden
-run                     im Vordergrund laufen (das führt der Dienst aus)
+run [--ui-host <Adresse>] [--ui-port <Port>] [--ui-allowed-ips <Liste>]
+                        im Vordergrund laufen (das führt der Dienst aus)
 connect --token-id <id> --token-secret <secret>
                         mit Valtopo verbinden (die Verbindung ist optional)
 disconnect              von Valtopo trennen; der Agent läuft eigenständig weiter
